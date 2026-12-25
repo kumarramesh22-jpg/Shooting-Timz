@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>EMBER FIRE // 3D Battle Royale</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 100 100'%3E%3Cpolygon points='50,5 95,28 95,72 50,95 5,72 5,28' fill='%23ff4500'/%3E%3Cpath d='M50 22 C65 42 72 55 58 75 C54 65 48 62 45 72 C32 58 38 40 50 22 Z' fill='%23ffd700'/%3E%3C/svg%3E" />
+
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
     body { overflow: hidden; background: #0b0e14; font-family: system-ui, sans-serif; color: #fff; }
@@ -50,6 +52,29 @@
 </head>
 <body>
   <div id="overlay">
+    <svg width="110" height="110" viewBox="0 0 120 120" style="margin-bottom: 12px; filter: drop-shadow(0 0 18px rgba(255, 106, 0, 0.7));">
+  <defs>
+    <linearGradient id="shieldGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff8c00"/>
+      <stop offset="100%" stop-color="#ee0979"/>
+    </linearGradient>
+    <linearGradient id="flameGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff3b0"/>
+      <stop offset="50%" stop-color="#ff9f1c"/>
+      <stop offset="100%" stop-color="#ff2a00"/>
+    </linearGradient>
+  </defs>
+  <!-- Tactical Hexagon Shield -->
+  <polygon points="60,6 110,33 110,87 60,114 10,87 10,33" fill="#0f172a" stroke="url(#shieldGrad)" stroke-width="5"/>
+  <!-- Crosshair Lines -->
+  <line x1="60" y1="16" x2="60" y2="30" stroke="#ff9f43" stroke-width="3"/>
+  <line x1="60" y1="90" x2="60" y2="104" stroke="#ff9f43" stroke-width="3"/>
+  <line x1="20" y1="60" x2="34" y2="60" stroke="#ff9f43" stroke-width="3"/>
+  <line x1="86" y1="60" x2="100" y2="60" stroke="#ff9f43" stroke-width="3"/>
+  <!-- Center Flame Emblem -->
+  <path d="M60 28 C78 50 86 66 68 88 C64 76 56 73 52 85 C36 68 44 48 60 28 Z" fill="url(#flameGrad)"/>
+</svg>
+
     <div class="badge">BATTLE ROYALE 3D</div>
     <h1 id="otitle">EMBER FIRE</h1>
     <p class="subtitle" id="odesc">Scavenge medkits and ammo, deploy Gloo Walls for instant cover, and eliminate all enemy bots before the safe zone collapses.</p>
