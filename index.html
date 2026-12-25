@@ -434,9 +434,10 @@
       playerMesh.position.z = Math.max(-MAP + 5, Math.min(MAP - 5, playerMesh.position.z));
       playerMesh.rotation.y = p.yaw;
 
-      const camOff = new THREE.Vector3(scoped ? 0 : 1.1, 2.4 + Math.sin(p.pitch) * 2.5, (scoped ? 1.2 : 4.8) * Math.cos(p.pitch)).applyAxisAngle(new THREE.Vector3(0, 1, 0), p.yaw);
-      camera.position.copy(playerMesh.position).add(camOff);
-      camera.lookAt(playerMesh.position.clone().add(new THREE.Vector3(0, 1.8 - p.pitch * 1.5, 0)));
+     const rightShift = new THREE.Vector3(scoped ? 0 : 1.35, 0, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), p.yaw);
+const camOff = new THREE.Vector3(0, 2.3 + Math.sin(p.pitch) * 2.5, (scoped ? 1.2 : 4.8) * Math.cos(p.pitch)).applyAxisAngle(new THREE.Vector3(0, 1, 0), p.yaw);
+camera.position.copy(playerMesh.position).add(camOff).add(rightShift);
+camera.lookAt(playerMesh.position.clone().add(rightShift).add(new THREE.Vector3(0, 1.8 - p.pitch * 1.5, 0)));
 
       if (p.ep > 0 && p.hp < p.maxHp) { const h = Math.min(p.ep, 4 * dt); p.ep -= h; p.hp = Math.min(p.maxHp, p.hp + h); }
       if (zone > 12) { zone -= 1.3 * dt; zoneMesh.scale.set(zone, 1, zone); }
