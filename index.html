@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EMBER FIRE // 3D Battle Royale</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body { overflow: hidden; background: #0b0e14; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #fff; }
+    canvas { display: block; }
+
+    /* Lobby / Overlay UI */
+    #overlay {
+      position: fixed; inset: 0;
+      background: radial-gradient(circle at center, rgba(20, 26, 38, 0.85), rgba(8, 10, 15, 0.96));
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      z-index: 20; text-align: center; padding: 20px;
+    }
+    .badge {
+      background: linear-gradient(90deg, #ff6a00, #ee0979);
+      padding: 4px 12px; border-radius: 4px; font-size: 12px; font-weight: 800; letter-spacing: 2px;
+      margin-bottom: 12px; text-transform: uppercase;
+    }
+    h1 {
+      font-size: clamp(2.5rem, 6vw, 4.5rem); font-weight: 900; letter-spacing: 3px;
+      text-transform: uppercase; margin-bottom: 8px;
+      text-shadow: 0 4px 25px rgba(255, 106, 0, 0.5);
+    }
+    p.subtitle { color: #a0aec0; max-width: 520px; margin-bottom: 28px; line-height: 1.5; }
+    .btn-deploy {
+      background: linear-gradient(135deg, #ff8c00, #ff4500);
+      border: none; color: #fff; font-size: 1.2rem; font-weight: 800; letter-spacing: 1.5px;
+      padding: 16px 44px; border-radius: 6px; cursor: pointer; text-transform: uppercase;
+      box-shadow: 0 8px 25px rgba(255, 69, 0, 0.45); transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .btn-deploy:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(255, 69, 0, 0.65); }
+    .controls-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 24px;
+      margin-top: 32px; background: rgba(255,255,255,0.05); padding: 16px 24px; border-radius: 8px;
+      font-size: 13px; color: #cbd5e1; text-align: left;
+    }
+    .key { color: #ff9f43; font-weight: 700; }
+
+    /* In-Game HUD */
+    #hud { display: none; position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+    
+    /* Top-Left Radar & Zone Info */
+    #radar-container {
+      position: absolute; top: 20px; left: 20px;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+    #minimap {
+      width: 150px; height: 150px; border-radius: 50%;
+      border: 3px solid rgba(255, 159, 67, 0.8);
+      background: rgba(15, 23, 42, 0.85);
+      box-shadow: 0 0 20px rgba(0,0,0,0.6);
+    }
+    #zone-status {
+      background: rgba(15, 23, 42, 0.8); padding: 4px 10px; border-radius: 4px;
+      font-size: 12px; font-weight: 700; color: #38bdf8; border-left: 3px solid #38bdf8;
+    }
+
+    /* Top-Right Alive & Kills Counter */
+    #match-stats {
+      position: absolute; top: 20px; right: 20px; display: flex; gap: 12px;
+    }
+    .stat-box {
+      background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.1);
+      padding: 8px 16px; border-radius: 6px; display: flex; align-items: center; gap: 8px;
+      font-weight: 800; font-size: 15px;
+    }
+    .stat-label { font-size: 11px; color: #94a3b8; text-transform: uppercase; }
+    .stat-val { color: #ff9f43; font-size: 18px; }
+
+    /* Kill Feed */
+    #kill-feed {
+      position: absolute; top: 80px; right: 20px; display: flex; flex-direction: column; gap: 6px;
+      align-items: flex-end;
+    }
+    .kill-msg {
+      background: linear-gradient(90deg, transparent, rgba(220, 38, 38, 0.75));
+      padding: 4px 12px; border-radius: 4px; font-size: 12px; font-weight: 600;
+      animation: fadeOut 4s forwards;
+    }
+    @keyframes fadeOut { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
+
+    /* Crosshair */
+    #crosshair {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 24px; height: 24px;
+    }
+    #crosshair::before, #crosshair::after {
+      content: ''; position: absolute; background: rgba(255, 255, 255, 0.9);
+    }
+    #crosshair::before { top: 11px; left: 0; width: 24px; height: 2px; }
+    #crosshair::after { left: 11px; top: 0; width: 2px; height: 24px; }
+    #hitmarker {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(45deg);
+      width: 18px; height: 18px; opacity: 0; transition: opacity 0.1s;
+    }
+    #hitmarker::before, #hitmarker::after {
+      content: ''; position: absolute; background: #ef4444;
+    }
+    #hitmarker::before { top: 8px; left: 0; width: 18px; height: 2px; }
+    #hitmarker::after { left: 8px; top: 0; width: 2px; height: 18px; }
+
+    /* Bottom Vitals & Weapon HUD */
+    #vitals {
+      position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%);
+      width: 340px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .bar-wrap {
+      background: rgba(15, 23, 42, 0.85); height: 14px; border-radius: 4px;
+      padding: 2px; border: 1px solid rgba(255,255,255,0.15);
+    }
+    #ep-fill { height: 100%; width: 50%; background: linear-gradient(90deg, #eab308, #f97316); border-radius: 2px; transition: width 0.2s; }
+    #hp-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #ef4444, #22c55e); border-radius: 2px; transition: width 0.15s; }
+    .vitals-text { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; text-shadow: 1px 1px 2px #000; }
+
+    /* Bottom-Right Weapon & Gloo Wall Slots */
+    #loadout {
+      position: absolute; bottom: 24px; right: 24px; display: flex; gap: 12px; align-items: flex-end;
+    }
+    .slot {
+      background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255, 159, 67, 0.5);
+      padding: 10px 16px; border-radius: 6px; text-align: right;
+    }
+    .slot-title { font-size: 11px; color: #ff9f43; font-weight: 800; letter-spacing: 1px; }
+    .slot-main { font-size: 20px; font-weight: 900; }
+
+    /* Damage Flash */
+    #damage-vignette {
+      position: fixed; inset: 0; pointer-events: none;
+      box-shadow: inset 0 0 90px rgba(239, 68, 68, 0); transition: box-shadow 0.15s;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Lobby / End Screen -->
+  <div id="overlay">
+    <div class="badge">Battle Royale // WebGL</div>
+    <h1 id="overlay-title">EMBER FIRE</h1>
+    <p class="subtitle" id="overlay-desc">
+      Drop into the arena, scavenge medkits and ammo, deploy tactical Gloo Walls, and outlast all enemy bots before the radiation zone collapses.
+    </p>
+    <button class="btn-deploy" id="start-btn">DEPLOY TO ARENA</button>
+    <div class="controls-grid">
+      <div><span class="key">W A S D</span> — Move</div>
+      <div><span class="key">MOUSE</span> — Aim Camera</div>
+      <div><span class="key">LEFT CLICK</span> — Fire Weapon</div>
+      <div><span class="key">R</span> — Reload</div>
+      <div><span class="key">G</span> — Deploy Gloo Wall</div>
+      <div><span class="key">SHIFT / SPACE</span> — Sprint / Jump</div>
+    </div>
+  </div>
+
+  <!-- Damage Vignette -->
+  <div id="damage-vignette"></div>
+
+  <!-- Active HUD -->
+  <div id="hud">
+    <div id="radar-container">
+      <canvas id="minimap" width="150" height="150"></canvas>
+      <div id="zone-status">SAFE ZONE: 140m</div>
+    </div>
+
+    <div id="match-stats">
+      <div class="stat-box"><span class="stat-label">Alive</span><span class="stat-val" id="alive-count">16</span></div>
+      <div class="stat-box"><span class="stat-label">Kills</span><span class="stat-val" id="kill-count">0</span></div>
+    </div>
+
+    <div id="kill-feed"></div>
+    <div id="crosshair"><div id="hitmarker"></div></div>
+
+    <div id="vitals">
+      <div class="vitals-text"><span>EP (SHIELD REGEN)</span><span id="ep-text">50 / 100</span></div>
+      <div class="bar-wrap"><div id="ep-fill"></div></div>
+      <div class="vitals-text"><span>HP (HEALTH)</span><span id="hp-text">200 / 200</span></div>
+      <div class="bar-wrap"><div id="hp-fill"></div></div>
+    </div>
+
+    <div id="loadout">
+      <div class="slot">
+        <div class="slot-title">[G] GLOO WALL</div>
+        <div class="slot-main" id="gloo-count">3</div>
+      </div>
+      <div class="slot">
+        <div class="slot-title">SCAR-L ASSAULT</div>
+        <div class="slot-main"><span id="ammo-mag">30</span> / <span id="ammo-res">120</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Three.js CDN -->
+  <script src="https://cloudflare.com"></script>
+  <script>
+    // --- GAME CONFIGURATION & STATE ---
+    const MAP_SIZE = 280;
+    const BOT_COUNT = 15;
+    let gameActive = false;
+    let player = {
+      hp: 200, maxHp: 200,
+      ep: 50, maxEp: 100,
+      mag: 30, maxMag: 30, reserve: 120,
+      glooWalls: 3, kills: 0,
+      yaw: 0, pitch: 0.25,
+      velY: 0, isGrounded: true, reloading: false
+    };
+
+    let zoneRadius = 145;
+    const minZoneRadius = 12;
+
+    // --- THREE.JS SCENE SETUP ---
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x87ceeb);
+    scene.fog = new THREE.FogExp2(0x87ceeb, 0.0055);
+
+    const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 600);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    document.body.appendChild(renderer.domElement);
+
+    // Lighting
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x444444, 0.75);
+    scene.add(hemiLight);
+
+    const dirLight = new THREE.DirectionalLight(0xfff5e4, 0.9);
+    dirLight.position.set(80, 150, 60);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.width = 2048;
+    dirLight.shadow.mapSize.height = 2048;
+    const d = 160;
+    dirLight.shadow.camera.left = -d; dirLight.shadow.camera.right = d;
+    dirLight.shadow.camera.top = d; dirLight.shadow.camera.bottom = -d;
+    scene.add(dirLight);
+
+    // Terrain
+    const groundGeo = new THREE.PlaneGeometry(MAP_SIZE * 2, MAP_SIZE * 2);
