@@ -86,7 +86,7 @@
     #w-mag span { font-size: 13px; color: #94a3b8; }
 
     /* Action Buttons */
-    .btns { position: absolute; bottom: 115px; right: 16px; display: flex; gap: 8px; pointer-events: auto; }
+    .btns { position: absolute; bottom: 115px; right: 16px; display: flex; gap: 8px; pointer-events: auto; z-index: 25; }
     .btn-act { width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.35); background: rgba(15, 23, 42, 0.85); color: #fff; font-size: 10px; font-weight: 800; cursor: pointer; }
     #btn-shoot { width: 64px; height: 64px; background: radial-gradient(circle, #ef4444, #b91c1c); border-color: #fca5a5; font-size: 12px; }
 
@@ -198,12 +198,13 @@
     <button type="button" id="go-btn" onclick="startMatch()">START MISSION</button>
     <div class="help">
       <b>Mission Goal:</b> Defeat all enemy soldiers in 3 waves, then reach the glowing Golden Beacon to win!<br>
-      <b>Controls:</b> Click screen to aim • WASD Move • Left-Click Fire • Right-Click Scope • Space Jump • R Reload
+      <b>Controls:</b> Left Joystick / WASD Move • Swipe Right / Mouse Aim • Fire • Scope • Jump • Reload
     </div>
   </div>
 </div>
 
 <script src="/soldiers.js"></script>
+<script src="/controls.js"></script>
 <script>
   let optGun = 0, optSkin = 'spec', optDiff = 'vet';
   function pick(k, v, btn) {
@@ -349,7 +350,7 @@
     draw(MESH.cyl, M4.mul(M4.tr(0, 12, -45), M4.sc(0.7, 24, 0.7)), [0.98, 0.82, 0.22], pulse);
   }
 
-  // Fallback Soldier Renderer (used if soldiers.js is missing)
+  // Fallback Soldier Renderer
   function renderSoldier(en) {
     const root = M4.mul(M4.tr(en.x, 0, en.z), M4.ry(en.yaw));
     const sw = Math.sin(en.walk) * 0.55, h = en.hit > 0;
@@ -511,6 +512,13 @@
   window.addEventListener('mouseup', e => { if (e.button === 0) { firing = false; drag = false; } });
   window.addEventListener('contextmenu', e => e.preventDefault());
 
+  window.onMobileAim = (dx, dy) => {
+    if (!active) return;
+    const s = ads ? 0.0025 : 0.005;
+    yaw -= dx * s;
+    pitch = Math.max(-0.85, Math.min(0.85, pitch - dy * s));
+  };
+
   function canWalk(nx, nz) {
     if (Math.abs(nx) > 65 || Math.abs(nz) > 65) return false;
     return !COLLIDERS.some(c => Math.abs(nx - c.x) < c.hw && Math.abs(nz - c.z) < c.hd);
@@ -530,6 +538,10 @@
       if (keys['KeyS'] || keys['ArrowDown']) { mx -= fx; mz -= fz; }
       if (keys['KeyD'] || keys['ArrowRight']) { mx += rx; mz += rz; }
       if (keys['KeyA'] || keys['ArrowLeft']) { mx -= rx; mz -= rz; }
+      if (window.mobileJoy && (window.mobileJoy.x || window.mobileJoy.y)) {
+        mx += fx * (-window.mobileJoy.y) + rx * window.mobileJoy.x;
+        mz += fz * (-window.mobileJoy.y) + rz * window.mobileJoy.x;
+      }
       const len = Math.hypot(mx, mz);
       if (len > 0) {
         const nx = camX + (mx / len) * spd, nz = camZ + (mz / len) * spd;
