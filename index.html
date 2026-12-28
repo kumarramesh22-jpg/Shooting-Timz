@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SHOOTING TIMZ // Full 3D Tactical Strike</title>
+  <title>SHOOTING TIMZ // Tactical Strike 3D</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     body { overflow: hidden; background: #090d16; font-family: 'Segoe UI', Roboto, Arial, sans-serif; color: #f8fafc; }
@@ -13,9 +13,9 @@
     #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
     .top-bar {
       position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
-      display: flex; align-items: center; gap: 18px;
-      background: rgba(10, 15, 28, 0.86); border: 1px solid rgba(56, 189, 248, 0.4);
-      padding: 6px 24px; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+      display: flex; align-items: center; gap: 16px;
+      background: rgba(10, 15, 28, 0.88); border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 6px 22px; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,0.5);
     }
     .st { text-align: center; }
     .st-lbl { font-size: 9px; font-weight: 800; color: #94a3b8; letter-spacing: 1px; }
@@ -23,9 +23,17 @@
     .st-val.gold { color: #fbbf24; }
     .div { width: 1px; height: 24px; background: rgba(255,255,255,0.16); }
 
+    /* Mission Goal Banner */
+    #mission-box {
+      position: absolute; top: 64px; left: 50%; transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.86); border: 1px solid rgba(251, 191, 36, 0.5);
+      padding: 5px 16px; border-radius: 20px; font-size: 11px; font-weight: 800;
+      color: #fde68a; letter-spacing: 0.6px; box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+
     /* Radar */
     #radar-wrap { position: absolute; top: 12px; left: 14px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-    #radar { width: 118px; height: 118px; border-radius: 50%; border: 2px solid #38bdf8; background: rgba(8, 13, 24, 0.88); }
+    #radar { width: 116px; height: 116px; border-radius: 50%; border: 2px solid #38bdf8; background: rgba(8, 13, 24, 0.88); }
     .r-tag { font-size: 10px; font-weight: 800; color: #38bdf8; background: rgba(8,13,24,0.85); padding: 2px 8px; border-radius: 4px; }
 
     /* Kill Feed */
@@ -81,17 +89,17 @@
     #flash { position: fixed; inset: 0; pointer-events: none; box-shadow: inset 0 0 70px rgba(239, 68, 68, 0); transition: box-shadow 0.15s; z-index: 8; }
 
     /* Lobby */
-    #lobby { position: fixed; inset: 0; background: rgba(6, 10, 20, 0.84); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; z-index: 100; pointer-events: auto; }
-    .card { background: linear-gradient(165deg, #111827, #090d16); border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 16px; padding: 26px 30px; max-width: 460px; width: 92%; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.75); }
-    .pill { display: inline-block; background: linear-gradient(90deg, #0284c7, #38bdf8); padding: 4px 14px; border-radius: 20px; font-size: 10px; font-weight: 900; letter-spacing: 1.2px; margin-bottom: 10px; }
-    h1 { font-size: 30px; font-weight: 900; letter-spacing: 1.5px; margin-bottom: 6px; }
-    .sub { font-size: 12px; color: #94a3b8; margin-bottom: 16px; }
-    .lbl { font-size: 11px; font-weight: 800; color: #cbd5e1; margin: 12px 0 7px; letter-spacing: 0.8px; }
-    .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-    .chip { background: #1e293b; border: 1px solid rgba(255,255,255,0.16); color: #e2e8f0; padding: 8px 13px; border-radius: 8px; font-size: 11px; font-weight: 800; cursor: pointer; }
+    #lobby { position: fixed; inset: 0; background: rgba(6, 10, 20, 0.85); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; z-index: 100; pointer-events: auto; }
+    .card { background: linear-gradient(165deg, #111827, #090d16); border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 16px; padding: 24px 28px; max-width: 470px; width: 92%; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.75); }
+    .pill { display: inline-block; background: linear-gradient(90deg, #0284c7, #38bdf8); padding: 4px 14px; border-radius: 20px; font-size: 10px; font-weight: 900; letter-spacing: 1.2px; margin-bottom: 8px; }
+    h1 { font-size: 28px; font-weight: 900; letter-spacing: 1.5px; margin-bottom: 4px; }
+    .sub { font-size: 12px; color: #94a3b8; margin-bottom: 12px; }
+    .lbl { font-size: 11px; font-weight: 800; color: #cbd5e1; margin: 10px 0 6px; letter-spacing: 0.8px; }
+    .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
+    .chip { background: #1e293b; border: 1px solid rgba(255,255,255,0.16); color: #e2e8f0; padding: 7px 12px; border-radius: 8px; font-size: 11px; font-weight: 800; cursor: pointer; }
     .chip.sel { background: rgba(2, 132, 199, 0.32); border-color: #38bdf8; color: #fff; box-shadow: 0 0 12px rgba(56,189,248,0.35); }
-    #go-btn { margin-top: 20px; width: 100%; padding: 14px; border: none; border-radius: 10px; background: linear-gradient(90deg, #f97316, #ea580c); color: #fff; font-size: 15px; font-weight: 900; letter-spacing: 1.2px; cursor: pointer; box-shadow: 0 6px 20px rgba(249,115,22,0.45); }
-    .help { margin-top: 12px; font-size: 11px; color: #94a3b8; line-height: 1.5; }
+    #go-btn { margin-top: 18px; width: 100%; padding: 13px; border: none; border-radius: 10px; background: linear-gradient(90deg, #f97316, #ea580c); color: #fff; font-size: 15px; font-weight: 900; letter-spacing: 1.2px; cursor: pointer; box-shadow: 0 6px 20px rgba(249,115,22,0.45); }
+    .help { margin-top: 10px; font-size: 11px; color: #94a3b8; line-height: 1.4; }
   </style>
 </head>
 <body>
@@ -102,17 +110,19 @@
 
 <div id="hud">
   <div id="radar-wrap">
-    <canvas id="radar" width="118" height="118"></canvas>
+    <canvas id="radar" width="116" height="116"></canvas>
     <div class="r-tag">TACTICAL RADAR</div>
   </div>
 
   <div class="top-bar">
-    <div class="st"><div class="st-lbl">HOSTILES</div><div class="st-val" id="alive-el">10</div></div>
+    <div class="st"><div class="st-lbl">HOSTILES</div><div class="st-val" id="alive-el">8</div></div>
     <div class="div"></div>
     <div class="st"><div class="st-lbl">STRIKES</div><div class="st-val gold" id="score-el">0</div></div>
     <div class="div"></div>
-    <div class="st"><div class="st-lbl">WAVE</div><div class="st-val" id="wave-el">1</div></div>
+    <div class="st"><div class="st-lbl">MISSION</div><div class="st-val" id="wave-el">1/3</div></div>
   </div>
+
+  <div id="mission-box">GOAL: CLEAR ALL HOSTILES &amp; CAPTURE THE GOLDEN BEACON</div>
 
   <div id="feed"></div>
 
@@ -155,9 +165,9 @@
 
 <div id="lobby">
   <div class="card">
-    <div class="pill">GPU WEBGL 3D • REAL SOLDIERS & RIFLES</div>
+    <div class="pill">NATURALISTIC 3D COMPOUND • REAL SOLDIERS</div>
     <h1 id="lobby-title">SHOOTING TIMZ</h1>
-    <div class="sub">3D TACTICAL FPS • SMOOTH ARTICULATED SOLDIERS & WEAPONS</div>
+    <div class="sub">GRASS &amp; DESERT VALLEY • BUILDINGS • MISSION OBJECTIVES</div>
 
     <div class="lbl">1. PRIMARY WEAPON</div>
     <div class="row" id="r-gun">
@@ -181,15 +191,15 @@
       <button type="button" class="chip" onclick="pick('diff', 'elite', this)">ELITE</button>
     </div>
 
-    <button type="button" id="go-btn" onclick="startMatch()">ENTER 3D STRIKE ARENA</button>
+    <button type="button" id="go-btn" onclick="startMatch()">START MISSION</button>
     <div class="help">
-      <b>PC:</b> Click screen to lock mouse • WASD Move • Left-Click Fire • Right-Click Scope • Space Jump • R Reload
+      <b>Mission Goal:</b> Defeat all enemy soldiers in 3 waves, then reach the glowing Golden Beacon to win!<br>
+      <b>Controls:</b> Click screen to aim • WASD Move • Left-Click Fire • Right-Click Scope • Space Jump • R Reload
     </div>
   </div>
 </div>
 
 <script>
-  // --- OPTIONS & AUDIO ---
   let optGun = 0, optSkin = 'spec', optDiff = 'vet';
   function pick(k, v, btn) {
     const id = k === 'gun' ? 'r-gun' : (k === 'skin' ? 'r-skin' : 'r-diff');
@@ -205,8 +215,7 @@
     try {
       if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
       const o = actx.createOscillator(), g = actx.createGain();
-      o.type = type;
-      o.frequency.setValueAtTime(f1, actx.currentTime);
+      o.type = type; o.frequency.setValueAtTime(f1, actx.currentTime);
       o.frequency.exponentialRampToValueAtTime(f2, actx.currentTime + dur);
       g.gain.setValueAtTime(vol, actx.currentTime);
       g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
@@ -215,418 +224,260 @@
     } catch (e) {}
   }
 
-  // --- NATIVE GPU WEBGL 3D ENGINE (ZERO EXTERNAL DEPENDENCIES) ---
+  // --- GPU WEBGL SETUP ---
   const canvas = document.getElementById('gl-canvas');
   const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+  function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; gl.viewport(0, 0, canvas.width, canvas.height); }
+  window.addEventListener('resize', resize); resize();
 
-  function resize() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-    gl.viewport(0, 0, canvas.width, canvas.height);
-  }
-  window.addEventListener('resize', resize);
-  resize();
+  const VS = `attribute vec3 aPos,aNorm; uniform mat4 uProj,uView,uModel; varying vec3 vN,vW;
+    void main(){ vec4 w=uModel*vec4(aPos,1.0); vW=w.xyz; vN=mat3(uModel)*aNorm; gl_Position=uProj*uView*w; }`;
+  const FS = `precision mediump float; varying vec3 vN,vW; uniform vec3 uCol,uCam; uniform float uEm;
+    void main(){ vec3 n=normalize(vN); float d=max(dot(n,normalize(vec3(0.5,0.85,0.4))),0.0)*0.68+0.36;
+      vec3 c=uCol*d+uCol*uEm; float f=clamp((length(vW-uCam)-30.0)/125.0,0.0,0.72);
+      gl_FragColor=vec4(mix(c,vec3(0.55,0.82,0.95),f),1.0); }`;
 
-  const VS = `
-    attribute vec3 aPos;
-    attribute vec3 aNorm;
-    uniform mat4 uProj;
-    uniform mat4 uView;
-    uniform mat4 uModel;
-    varying vec3 vNorm;
-    varying vec3 vWorldPos;
-    void main() {
-      vec4 wp = uModel * vec4(aPos, 1.0);
-      vWorldPos = wp.xyz;
-      vNorm = mat3(uModel) * aNorm;
-      gl_Position = uProj * uView * wp;
-    }
-  `;
-
-  const FS = `
-    precision mediump float;
-    varying vec3 vNorm;
-    varying vec3 vWorldPos;
-    uniform vec3 uColor;
-    uniform float uEmissive;
-    uniform vec3 uCamPos;
-    void main() {
-      vec3 n = normalize(vNorm);
-      vec3 lightDir = normalize(vec3(0.55, 0.85, 0.45));
-      float diff = max(dot(n, lightDir), 0.0) * 0.68 + 0.35;
-      vec3 col = uColor * diff + uColor * uEmissive;
-      float dist = length(vWorldPos - uCamPos);
-      float fog = clamp((dist - 25.0) / 115.0, 0.0, 0.72);
-      vec3 skyCol = vec3(0.53, 0.81, 0.92);
-      gl_FragColor = vec4(mix(col, skyCol, fog), 1.0);
-    }
-  `;
-
-  function compileShader(type, src) {
-    const s = gl.createShader(type);
-    gl.shaderSource(s, src);
-    gl.compileShader(s);
-    return s;
-  }
-
+  function sh(t, s) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; }
   const prog = gl.createProgram();
-  gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, VS));
-  gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, FS));
-  gl.linkProgram(prog);
-  gl.useProgram(prog);
-  gl.enable(gl.DEPTH_TEST);
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
+  gl.linkProgram(prog); gl.useProgram(prog); gl.enable(gl.DEPTH_TEST);
 
-  const aPosLoc = gl.getAttribLocation(prog, 'aPos');
-  const aNormLoc = gl.getAttribLocation(prog, 'aNorm');
-  const uProjLoc = gl.getUniformLocation(prog, 'uProj');
-  const uViewLoc = gl.getUniformLocation(prog, 'uView');
-  const uModelLoc = gl.getUniformLocation(prog, 'uModel');
-  const uColorLoc = gl.getUniformLocation(prog, 'uColor');
-  const uEmissiveLoc = gl.getUniformLocation(prog, 'uEmissive');
-  const uCamPosLoc = gl.getUniformLocation(prog, 'uCamPos');
-
-  // --- 4x4 MATRIX MATH ---
-  const M4 = {
-    ident: () => new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]),
-    persp: (fov, asp, n, f) => {
-      const t = 1 / Math.tan(fov * 0.5), nf = 1 / (n - f);
-      return new Float32Array([t/asp,0,0,0, 0,t,0,0, 0,0,(f+n)*nf,-1, 0,0,2*f*n*nf,0]);
-    },
-    mul: (a, b) => {
-      const r = new Float32Array(16);
-      for (let i = 0; i < 4; i++)
-        for (let j = 0; j < 4; j++)
-          r[j*4+i] = a[i]*b[j*4] + a[4+i]*b[j*4+1] + a[8+i]*b[j*4+2] + a[12+i]*b[j*4+3];
-      return r;
-    },
-    trans: (x, y, z) => new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, x,y,z,1]),
-    scale: (x, y, z) => new Float32Array([x,0,0,0, 0,y,0,0, 0,0,z,0, 0,0,0,1]),
-    rotY: a => { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1]); },
-    rotX: a => { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1]); },
-    rotZ: a => { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([c,s,0,0, -s,c,0,0, 0,0,1,0, 0,0,0,1]); }
+  const loc = {
+    pos: gl.getAttribLocation(prog, 'aPos'), norm: gl.getAttribLocation(prog, 'aNorm'),
+    proj: gl.getUniformLocation(prog, 'uProj'), view: gl.getUniformLocation(prog, 'uView'),
+    mod: gl.getUniformLocation(prog, 'uModel'), col: gl.getUniformLocation(prog, 'uCol'),
+    em: gl.getUniformLocation(prog, 'uEm'), cam: gl.getUniformLocation(prog, 'uCam')
   };
 
-  // --- SMOOTH 3D GEOMETRY GENERATORS (SPHERE, CYLINDER, BOX) ---
-  function createBufferMesh(verts, norms) {
-    const vb = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, vb);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
-    const nb = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, nb);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(norms), gl.STATIC_DRAW);
-    return { vb, nb, count: verts.length / 3 };
-  }
+  const M4 = {
+    persp: (fov, asp, n, f) => { const t = 1/Math.tan(fov*0.5), nf = 1/(n-f); return new Float32Array([t/asp,0,0,0,0,t,0,0,0,0,(f+n)*nf,-1,0,0,2*f*n*nf,0]); },
+    mul: (a, b) => { const r = new Float32Array(16); for(let i=0;i<4;i++) for(let j=0;j<4;j++) r[j*4+i]=a[i]*b[j*4]+a[4+i]*b[j*4+1]+a[8+i]*b[j*4+2]+a[12+i]*b[j*4+3]; return r; },
+    tr: (x, y, z) => new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1]),
+    sc: (x, y, z) => new Float32Array([x,0,0,0,0,y,0,0,0,0,z,0,0,0,0,1]),
+    ry: a => { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([c,0,-s,0,0,1,0,0,s,0,c,0,0,0,0,1]); },
+    rx: a => { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([1,0,0,0,0,c,s,0,0,-s,c,0,0,0,0,1]); },
+    rz: a => { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([c,s,0,0,-s,c,0,0,0,0,1,0,0,0,0,1]); }
+  };
 
-  function makeBoxMesh() {
-    const p = [
-      [-.5,-.5,.5],[.5,-.5,.5],[.5,.5,.5],[-.5,-.5,.5],[.5,.5,.5],[-.5,.5,.5],
-      [.5,-.5,-.5],[-.5,-.5,-.5],[-.5,.5,-.5],[.5,-.5,-.5],[-.5,.5,-.5],[.5,.5,-.5],
-      [-.5,.5,.5],[.5,.5,.5],[.5,.5,-.5],[-.5,.5,.5],[.5,.5,-.5],[-.5,.5,-.5],
-      [-.5,-.5,-.5],[.5,-.5,-.5],[.5,-.5,.5],[-.5,-.5,-.5],[.5,-.5,.5],[-.5,-.5,.5],
-      [.5,-.5,.5],[.5,-.5,-.5],[.5,.5,-.5],[.5,-.5,.5],[.5,.5,-.5],[.5,.5,.5],
-      [-.5,-.5,-.5],[-.5,-.5,.5],[-.5,.5,.5],[-.5,-.5,-.5],[-.5,.5,.5],[-.5,.5,-.5]
-    ];
-    const n = [
-      [0,0,1],[0,0,-1],[0,1,0],[0,-1,0],[1,0,0],[-1,0,0]
-    ];
-    const verts = [], norms = [];
-    for (let i = 0; i < 36; i++) {
-      verts.push(...p[i]);
-      norms.push(...n[Math.floor(i / 6)]);
-    }
-    return createBufferMesh(verts, norms);
-  }
-
-  function makeCylinderMesh(segs = 18) {
-    const verts = [], norms = [];
-    for (let i = 0; i < segs; i++) {
-      const a1 = (i / segs) * Math.PI * 2;
-      const a2 = ((i + 1) / segs) * Math.PI * 2;
-      const c1 = Math.cos(a1) * 0.5, s1 = Math.sin(a1) * 0.5;
-      const c2 = Math.cos(a2) * 0.5, s2 = Math.sin(a2) * 0.5;
-      // Side
-      verts.push(c1,-.5,s1, c2,-.5,s2, c2,.5,s2, c1,-.5,s1, c2,.5,s2, c1,.5,s1);
-      norms.push(c1*2,0,s1*2, c2*2,0,s2*2, c2*2,0,s2*2, c1*2,0,s1*2, c2*2,0,s2*2, c1*2,0,s1*2);
-      // Top & Bottom caps
-      verts.push(0,.5,0, c1,.5,s1, c2,.5,s2, 0,-.5,0, c2,-.5,s2, c1,-.5,s1);
-      norms.push(0,1,0, 0,1,0, 0,1,0, 0,-1,0, 0,-1,0, 0,-1,0);
-    }
-    return createBufferMesh(verts, norms);
-  }
-
-  function makeSphereMesh(rings = 14, segs = 18) {
-    const verts = [], norms = [];
-    for (let r = 0; r < rings; r++) {
-      const t1 = (r / rings) * Math.PI, t2 = ((r + 1) / rings) * Math.PI;
-      for (let s = 0; s < segs; s++) {
-        const p1 = (s / segs) * Math.PI * 2, p2 = ((s + 1) / segs) * Math.PI * 2;
-        const pt = (t, p) => [0.5*Math.sin(t)*Math.cos(p), 0.5*Math.cos(t), 0.5*Math.sin(t)*Math.sin(p)];
-        const v1 = pt(t1, p1), v2 = pt(t2, p1), v3 = pt(t2, p2), v4 = pt(t1, p2);
-        [v1, v2, v3, v1, v3, v4].forEach(v => {
-          verts.push(...v);
-          norms.push(v[0]*2, v[1]*2, v[2]*2);
-        });
-      }
-    }
-    return createBufferMesh(verts, norms);
+  function buf(v, n) {
+    const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
+    const nb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, nb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(n), gl.STATIC_DRAW);
+    return { vb, nb, cnt: v.length / 3 };
   }
 
   const MESH = {
-    box: makeBoxMesh(),
-    cyl: makeCylinderMesh(18),
-    sph: makeSphereMesh(14, 18)
+    box: (() => {
+      const p=[[-.5,-.5,.5],[.5,-.5,.5],[.5,.5,.5],[-.5,-.5,.5],[.5,.5,.5],[-.5,.5,.5],[.5,-.5,-.5],[-.5,-.5,-.5],[-.5,.5,-.5],[.5,-.5,-.5],[-.5,.5,-.5],[.5,.5,-.5],[-.5,.5,.5],[.5,.5,.5],[.5,.5,-.5],[-.5,.5,.5],[.5,.5,-.5],[-.5,.5,-.5],[-.5,-.5,-.5],[.5,-.5,-.5],[.5,-.5,.5],[-.5,-.5,-.5],[.5,-.5,.5],[-.5,-.5,.5],[.5,-.5,.5],[.5,-.5,-.5],[.5,.5,-.5],[.5,-.5,.5],[.5,.5,-.5],[.5,.5,.5],[-.5,-.5,-.5],[-.5,-.5,.5],[-.5,.5,.5],[-.5,-.5,-.5],[-.5,.5,.5],[-.5,.5,-.5]];
+      const n=[[0,0,1],[0,0,-1],[0,1,0],[0,-1,0],[1,0,0],[-1,0,0]], v=[], nm=[];
+      for(let i=0;i<36;i++){v.push(...p[i]);nm.push(...n[Math.floor(i/6)]);} return buf(v,nm);
+    })(),
+    cyl: (() => {
+      const v=[], n=[], S=18;
+      for(let i=0;i<S;i++){const a1=i/S*6.2832,a2=(i+1)/S*6.2832,c1=Math.cos(a1)*.5,s1=Math.sin(a1)*.5,c2=Math.cos(a2)*.5,s2=Math.sin(a2)*.5;
+        v.push(c1,-.5,s1,c2,-.5,s2,c2,.5,s2,c1,-.5,s1,c2,.5,s2,c1,.5,s1, 0,.5,0,c1,.5,s1,c2,.5,s2, 0,-.5,0,c2,-.5,s2,c1,-.5,s1);
+        n.push(c1*2,0,s1*2,c2*2,0,s2*2,c2*2,0,s2*2,c1*2,0,s1*2,c2*2,0,s2*2,c1*2,0,s1*2, 0,1,0,0,1,0,0,1,0, 0,-1,0,0,-1,0,0,-1,0);}
+      return buf(v,n);
+    })(),
+    sph: (() => {
+      const v=[], n=[], R=12, S=16;
+      for(let r=0;r<R;r++){const t1=r/R*Math.PI,t2=(r+1)/R*Math.PI;
+        for(let s=0;s<S;s++){const p1=s/S*6.2832,p2=(s+1)/S*6.2832,pt=(t,p)=>[.5*Math.sin(t)*Math.cos(p),.5*Math.cos(t),.5*Math.sin(t)*Math.sin(p)];
+          const v1=pt(t1,p1),v2=pt(t2,p1),v3=pt(t2,p2),v4=pt(t1,p2);
+          [v1,v2,v3,v1,v3,v4].forEach(q=>{v.push(...q);n.push(q[0]*2,q[1]*2,q[2]*2);});}}
+      return buf(v,n);
+    })()
   };
 
-  function drawMesh(mesh, modelMat, color, emissive = 0.0) {
-    gl.bindBuffer(gl.ARRAY_BUFFER, mesh.vb);
-    gl.vertexAttribPointer(aPosLoc, 3, gl.FLOAT, false, 0, 0);
-    gl.enableVertexAttribArray(aPosLoc);
-
-    gl.bindBuffer(gl.ARRAY_BUFFER, mesh.nb);
-    gl.vertexAttribPointer(aNormLoc, 3, gl.FLOAT, false, 0, 0);
-    gl.enableVertexAttribArray(aNormLoc);
-
-    gl.uniformMatrix4fv(uModelLoc, false, modelMat);
-    gl.uniform3fv(uColorLoc, color);
-    gl.uniform1f(uEmissiveLoc, emissive);
-    gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
+  function draw(m, mat, col, em = 0) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, m.vb); gl.vertexAttribPointer(loc.pos, 3, gl.FLOAT, false, 0, 0); gl.enableVertexAttribArray(loc.pos);
+    gl.bindBuffer(gl.ARRAY_BUFFER, m.nb); gl.vertexAttribPointer(loc.norm, 3, gl.FLOAT, false, 0, 0); gl.enableVertexAttribArray(loc.norm);
+    gl.uniformMatrix4fv(loc.mod, false, mat); gl.uniform3fv(loc.col, col); gl.uniform1f(loc.em, em);
+    gl.drawArrays(gl.TRIANGLES, 0, m.cnt);
   }
 
-  // --- REAL 3D ARTICULATED SOLDIER RENDERER ---
-  function renderRealSoldier(en) {
-    const root = M4.mul(M4.trans(en.x, 0, en.z), M4.rotY(en.yaw));
-    const sw = Math.sin(en.walk) * 0.55;
-    const hit = en.hit > 0;
+  // --- NATURALISTIC ENVIRONMENT: GRASS VALLEY, DESERT DUNES, BUILDINGS & TREES ---
+  const COLLIDERS = [];
+  const BUILDINGS = [
+    { x: -22, z: -22, w: 9, h: 6.5, d: 8, col: [0.82, 0.76, 0.66], roof: [0.45, 0.25, 0.18] },
+    { x:  24, z: -20, w: 10, h: 8.0, d: 8, col: [0.76, 0.78, 0.80], roof: [0.25, 0.32, 0.40] },
+    { x: -24, z:  24, w: 9, h: 7.0, d: 9, col: [0.85, 0.78, 0.64], roof: [0.50, 0.28, 0.18] },
+    { x:  22, z:  22, w: 8, h: 5.5, d: 8, col: [0.78, 0.75, 0.70], roof: [0.30, 0.35, 0.32] }
+  ];
+  BUILDINGS.forEach(b => COLLIDERS.push({ x: b.x, z: b.z, hw: b.w * 0.5 + 0.5, hd: b.d * 0.5 + 0.5 }));
 
-    const skin   = hit ? [1,1,1] : [0.88, 0.67, 0.51];
-    const suit   = hit ? [1,1,1] : en.col;
-    const vest   = hit ? [1,1,1] : [0.14, 0.18, 0.24];
-    const pants  = hit ? [1,1,1] : [0.22, 0.26, 0.32];
-    const boot   = [0.08, 0.09, 0.12];
-    const helmet = [0.15, 0.19, 0.23];
-    const gunCol = [0.09, 0.11, 0.15];
+  const TREES = [];
+  for (let i = 0; i < 28; i++) {
+    const a = (i / 28) * Math.PI * 2 + 0.2;
+    const r = 14 + (i % 4) * 12;
+    const tx = Math.cos(a) * r, tz = Math.sin(a) * r;
+    if (!BUILDINGS.some(b => Math.abs(tx - b.x) < 7 && Math.abs(tz - b.z) < 7)) {
+      TREES.push({ x: tx, z: tz, inGrass: tx < 0 });
+      COLLIDERS.push({ x: tx, z: tz, hw: 0.7, hd: 0.7 });
+    }
+  }
 
-    const part = (mesh, tx, ty, tz, sx, sy, sz, col, rx = 0, ry = 0, em = 0) => {
-      let m = M4.mul(root, M4.trans(tx, ty, tz));
-      if (ry) m = M4.mul(m, M4.rotY(ry));
-      if (rx) m = M4.mul(m, M4.rotX(rx));
-      m = M4.mul(m, M4.scale(sx, sy, sz));
-      drawMesh(mesh, m, col, em);
-    };
+  function renderEnvironment(timeSec) {
+    // Left Half: Lush Green Grass Meadows | Right Half: Warm Golden Desert Sand
+    draw(MESH.box, M4.mul(M4.tr(-40, -0.5, 0), M4.sc(80, 1, 160)), [0.26, 0.56, 0.24]);
+    draw(MESH.box, M4.mul(M4.tr( 40, -0.5, 0), M4.sc(80, 1, 160)), [0.84, 0.71, 0.48]);
+    // Central Stone Roadway Connecting Both Zones
+    draw(MESH.box, M4.mul(M4.tr(0, -0.48, 0), M4.sc(8, 1, 160)), [0.42, 0.44, 0.48]);
 
-    // Pelvis & Belt
-    part(MESH.cyl, 0, 0.92, 0, 0.34, 0.18, 0.24, pants);
-
-    // Sculpted Torso & Kevlar Tactical Vest
-    part(MESH.cyl, 0, 1.25, 0, 0.42, 0.52, 0.28, suit);
-    part(MESH.cyl, 0, 1.27, 0.01, 0.45, 0.40, 0.31, vest);
-
-    // Neck
-    part(MESH.cyl, 0, 1.56, 0, 0.13, 0.12, 0.13, skin);
-
-    // Rounded Human Head, Nose, Eyes, Curved Helmet & Visor
-    part(MESH.sph, 0, 1.72, 0.01, 0.25, 0.30, 0.27, skin);
-    part(MESH.sph, 0, 1.71, 0.14, 0.045, 0.06, 0.06, [0.82, 0.60, 0.44]);
-    part(MESH.sph, -0.045, 1.74, 0.128, 0.028, 0.022, 0.02, [0.1, 0.12, 0.15]);
-    part(MESH.sph,  0.045, 1.74, 0.128, 0.028, 0.022, 0.02, [0.1, 0.12, 0.15]);
-    part(MESH.sph, 0, 1.77, -0.01, 0.28, 0.22, 0.30, helmet);
-    part(MESH.box, 0, 1.75, 0.13, 0.18, 0.04, 0.05, [0.22, 0.74, 0.97], 0, 0, 0.45);
-
-    // Articulated Thighs, Knees, Shins & Boots
-    [-0.11, 0.11].forEach((lx, idx) => {
-      const ang = idx === 0 ? sw : -sw;
-      const zOff = Math.sin(ang) * 0.18;
-      part(MESH.cyl, lx, 0.68, zOff * 0.5, 0.16, 0.42, 0.16, pants, ang * 0.6);
-      part(MESH.sph, lx, 0.48, zOff, 0.15, 0.14, 0.15, vest);
-      part(MESH.cyl, lx, 0.28, zOff, 0.14, 0.40, 0.14, pants, -ang * 0.3);
-      part(MESH.box, lx, 0.06, zOff + 0.04, 0.12, 0.11, 0.24, boot);
+    // Naturalistic Buildings with Roofs, Doors & Glass Windows
+    BUILDINGS.forEach(b => {
+      draw(MESH.box, M4.mul(M4.tr(b.x, b.h * 0.5, b.z), M4.sc(b.w, b.h, b.d)), b.col);
+      draw(MESH.box, M4.mul(M4.tr(b.x, b.h + 0.25, b.z), M4.sc(b.w + 0.6, 0.5, b.d + 0.6)), b.roof);
+      // Windows & Entrance Door
+      draw(MESH.box, M4.mul(M4.tr(b.x, 1.3, b.z + b.d * 0.5 + 0.03), M4.sc(1.6, 2.6, 0.1)), [0.15, 0.18, 0.22]);
+      [-2.4, 2.4].forEach(wx => {
+        draw(MESH.box, M4.mul(M4.tr(b.x + wx, 3.6, b.z + b.d * 0.5 + 0.03), M4.sc(1.4, 1.3, 0.1)), [0.25, 0.65, 0.88], 0.25);
+        draw(MESH.box, M4.mul(M4.tr(b.x + wx, 3.6, b.z - b.d * 0.5 - 0.03), M4.sc(1.4, 1.3, 0.1)), [0.25, 0.65, 0.88], 0.25);
+      });
     });
 
-    // Articulated Shoulders, Biceps, Forearms & Hands
-    part(MESH.sph, -0.25, 1.44, 0, 0.15, 0.15, 0.15, suit);
-    part(MESH.sph,  0.25, 1.44, 0, 0.15, 0.15, 0.15, suit);
-    part(MESH.cyl, -0.26, 1.30, 0.06, 0.12, 0.28, 0.12, suit, -0.4);
-    part(MESH.cyl,  0.26, 1.30, 0.06, 0.12, 0.28, 0.12, suit, -0.4);
-    part(MESH.cyl, -0.14, 1.18, 0.22, 0.10, 0.26, 0.10, skin, -1.35, 0.45);
-    part(MESH.cyl,  0.18, 1.18, 0.20, 0.10, 0.24, 0.10, skin, -1.35, -0.2);
+    // Pine Trees (Grass Side) & Desert Rocks/Palms (Desert Side)
+    TREES.forEach(t => {
+      if (t.inGrass) {
+        draw(MESH.cyl, M4.mul(M4.tr(t.x, 1.4, t.z), M4.sc(0.45, 2.8, 0.45)), [0.42, 0.26, 0.14]);
+        draw(MESH.sph, M4.mul(M4.tr(t.x, 3.6, t.z), M4.sc(2.6, 2.8, 2.6)), [0.16, 0.45, 0.18]);
+      } else {
+        draw(MESH.sph, M4.mul(M4.tr(t.x, 0.8, t.z), M4.sc(2.4, 1.6, 2.0)), [0.68, 0.54, 0.36]);
+      }
+    });
 
-    // 3D Assault Rifle in Soldier's Hands
-    part(MESH.box, 0.08, 1.19, 0.28, 0.055, 0.095, 0.62, gunCol);
-    part(MESH.cyl, 0.08, 1.21, 0.68, 0.025, 0.32, 0.025, gunCol, Math.PI / 2);
-    part(MESH.box, 0.08, 1.10, 0.26, 0.04, 0.15, 0.075, gunCol, 0.25);
+    // Objective Goal: Glowing Golden Extraction Beacon at North Compound
+    const pulse = 0.6 + Math.sin(timeSec * 4) * 0.3;
+    draw(MESH.cyl, M4.mul(M4.tr(0, 0.15, -45), M4.sc(4.2, 0.3, 4.2)), [0.96, 0.72, 0.12], 0.4);
+    draw(MESH.cyl, M4.mul(M4.tr(0, 12, -45), M4.sc(0.7, 24, 0.7)), [0.98, 0.82, 0.22], pulse);
   }
 
-  // --- REAL 3D FIRST-PERSON RIFLE & HANDS ---
-  function renderFirstPersonWeapon(camWorldMat) {
-    if (ads && curWep === 1) return;
+  // --- REAL HUMAN SOLDIERS WITH HELMETS, FACES, GEAR & BOOTS ---
+  function renderSoldier(en) {
+    const root = M4.mul(M4.tr(en.x, 0, en.z), M4.ry(en.yaw));
+    const sw = Math.sin(en.walk) * 0.55;
+    const h = en.hit > 0;
+    const skin = h ? [1,1,1] : [0.89, 0.68, 0.52];
+    const suit = h ? [1,1,1] : en.col;
+    const vest = h ? [1,1,1] : [0.14, 0.18, 0.23];
+    const pant = h ? [1,1,1] : [0.24, 0.28, 0.34];
+    const boot = [0.08, 0.09, 0.12];
 
-    const skColors = {
-      spec: [0.16, 0.20, 0.26],
-      red:  [0.72, 0.12, 0.12],
-      blue: [0.02, 0.48, 0.78],
-      gold: [0.85, 0.58, 0.08]
+    const p = (m, tx, ty, tz, sx, sy, sz, c, rx = 0, ry = 0, em = 0) => {
+      let mat = M4.mul(root, M4.tr(tx, ty, tz));
+      if (ry) mat = M4.mul(mat, M4.ry(ry));
+      if (rx) mat = M4.mul(mat, M4.rx(rx));
+      draw(m, M4.mul(mat, M4.sc(sx, sy, sz)), c, em);
     };
-    const bodyCol = skColors[optSkin] || skColors.spec;
-    const darkMetal = [0.08, 0.10, 0.14];
-    const sleeveCol = [0.18, 0.23, 0.31];
-    const gloveCol = [0.07, 0.09, 0.12];
 
-    const bx = ads ? 0.0 : 0.23 + Math.cos(bobTime) * 0.01;
+    // Pelvis, Torso & Armored Kevlar Vest
+    p(MESH.cyl, 0, 0.92, 0, 0.34, 0.18, 0.24, pant);
+    p(MESH.cyl, 0, 1.25, 0, 0.42, 0.52, 0.28, suit);
+    p(MESH.cyl, 0, 1.27, 0.01, 0.45, 0.40, 0.31, vest);
+
+    // Neck, Sculpted Face, Eyes, Combat Helmet & Tactical Visor
+    p(MESH.cyl, 0, 1.56, 0, 0.13, 0.12, 0.13, skin);
+    p(MESH.sph, 0, 1.72, 0.01, 0.25, 0.30, 0.27, skin);
+    p(MESH.sph, -0.045, 1.74, 0.128, 0.028, 0.022, 0.02, [0.1, 0.12, 0.15]);
+    p(MESH.sph,  0.045, 1.74, 0.128, 0.028, 0.022, 0.02, [0.1, 0.12, 0.15]);
+    p(MESH.sph, 0, 1.78, -0.01, 0.28, 0.22, 0.30, [0.16, 0.20, 0.24]);
+    p(MESH.box, 0, 1.75, 0.13, 0.18, 0.04, 0.05, [0.22, 0.74, 0.97], 0, 0, 0.45);
+
+    // Legs, Kneepads & Combat Shoes/Boots
+    [-0.11, 0.11].forEach((lx, idx) => {
+      const ang = idx === 0 ? sw : -sw, zO = Math.sin(ang) * 0.18;
+      p(MESH.cyl, lx, 0.68, zO * 0.5, 0.16, 0.42, 0.16, pant, ang * 0.6);
+      p(MESH.sph, lx, 0.48, zO, 0.15, 0.14, 0.15, vest);
+      p(MESH.cyl, lx, 0.28, zO, 0.14, 0.40, 0.14, pant, -ang * 0.3);
+      p(MESH.box, lx, 0.06, zO + 0.05, 0.13, 0.12, 0.26, boot);
+    });
+
+    // Arms, Gloves & Assault Rifle
+    p(MESH.sph, -0.25, 1.44, 0, 0.15, 0.15, 0.15, suit);
+    p(MESH.sph,  0.25, 1.44, 0, 0.15, 0.15, 0.15, suit);
+    p(MESH.cyl, -0.26, 1.30, 0.06, 0.12, 0.28, 0.12, suit, -0.4);
+    p(MESH.cyl,  0.26, 1.30, 0.06, 0.12, 0.28, 0.12, suit, -0.4);
+    p(MESH.cyl, -0.14, 1.18, 0.22, 0.10, 0.26, 0.10, skin, -1.35, 0.45);
+    p(MESH.cyl,  0.18, 1.18, 0.20, 0.10, 0.24, 0.10, skin, -1.35, -0.2);
+    p(MESH.box, 0.08, 1.19, 0.28, 0.055, 0.095, 0.62, [0.09, 0.11, 0.15]);
+    p(MESH.cyl, 0.08, 1.21, 0.68, 0.025, 0.32, 0.025, [0.09, 0.11, 0.15], 1.57);
+  }
+
+  // --- FIRST-PERSON WEAPON & HANDS ---
+  function renderFPWeapon(camMat) {
+    if (ads && curWep === 1) return;
+    const sk = { spec: [0.16,0.20,0.26], red: [0.72,0.12,0.12], blue: [0.02,0.48,0.78], gold: [0.85,0.58,0.08] }[optSkin];
+    const dk = [0.08, 0.10, 0.14], sl = [0.18, 0.23, 0.31], glv = [0.07, 0.09, 0.12];
+    const bx = ads ? 0 : 0.23 + Math.cos(bobTime) * 0.01;
     const by = (ads ? -0.15 : -0.23) + Math.abs(Math.sin(bobTime)) * 0.008 - reloadTimer * 0.22;
     const bz = (ads ? -0.26 : -0.34) + gunKick;
-
-    let gunRoot = M4.mul(camWorldMat, M4.trans(bx, by, bz));
-    gunRoot = M4.mul(gunRoot, M4.rotX(gunKick * 1.4 - reloadTimer * 0.55));
-
-    const gPart = (mesh, tx, ty, tz, sx, sy, sz, col, rx = 0, rz = 0, em = 0) => {
-      let m = M4.mul(gunRoot, M4.trans(tx, ty, tz));
-      if (rz) m = M4.mul(m, M4.rotZ(rz));
-      if (rx) m = M4.mul(m, M4.rotX(rx));
-      m = M4.mul(m, M4.scale(sx, sy, sz));
-      drawMesh(mesh, m, col, em);
+    let gr = M4.mul(M4.mul(camMat, M4.tr(bx, by, bz)), M4.rx(gunKick * 1.4 - reloadTimer * 0.55));
+    const g = (m, tx, ty, tz, sx, sy, sz, c, rx = 0, rz = 0, em = 0) => {
+      let mat = M4.mul(gr, M4.tr(tx, ty, tz)); if (rz) mat = M4.mul(mat, M4.rz(rz)); if (rx) mat = M4.mul(mat, M4.rx(rx));
+      draw(m, M4.mul(mat, M4.sc(sx, sy, sz)), c, em);
     };
-
-    // Receiver, Rail, Cylindrical Handguard & Barrel
-    gPart(MESH.box, 0, 0, -0.15, 0.065, 0.092, 0.44, bodyCol);
-    gPart(MESH.box, 0, 0.054, -0.15, 0.044, 0.016, 0.42, darkMetal);
-    gPart(MESH.cyl, 0, 0.012, -0.48, 0.056, 0.32, 0.056, darkMetal, Math.PI / 2);
-    const bLen = curWep === 1 ? 0.42 : (curWep === 2 ? 0.14 : 0.24);
-    gPart(MESH.cyl, 0, 0.015, -0.64 - bLen * 0.4, 0.022, bLen, 0.022, darkMetal, Math.PI / 2);
-    gPart(MESH.box, 0, -0.11, -0.18, 0.04, 0.15, 0.072, darkMetal, -0.22);
-
-    // Holographic Sight or Scope
-    if (curWep === 1) {
-      gPart(MESH.cyl, 0, 0.095, -0.14, 0.056, 0.26, 0.056, darkMetal, Math.PI / 2);
-    } else {
-      gPart(MESH.box, 0, 0.085, -0.12, 0.048, 0.044, 0.09, darkMetal);
-      gPart(MESH.sph, 0, 0.087, -0.12, 0.008, 0.008, 0.008, [0.95, 0.2, 0.2], 0, 0, 1.0);
-    }
-
-    // Smooth Cylindrical Forearms & Gloved Hands
-    gPart(MESH.cyl, 0.09, -0.15, 0.08, 0.088, 0.36, 0.088, sleeveCol, Math.PI / 2.6, -0.25);
-    gPart(MESH.sph, 0.01, -0.07, -0.04, 0.075, 0.095, 0.10, gloveCol);
-    gPart(MESH.cyl, -0.14, -0.13, -0.16, 0.085, 0.42, 0.085, sleeveCol, Math.PI / 2.3, 0.45);
-    gPart(MESH.sph, -0.01, -0.042, -0.44, 0.09, 0.072, 0.10, gloveCol);
-
-    // Muzzle Flash
-    if (muzzleAlpha > 0.05) {
-      gPart(MESH.sph, 0, 0.015, -0.78, 0.15 * muzzleAlpha, 0.15 * muzzleAlpha, 0.15 * muzzleAlpha, [0.98, 0.75, 0.14], 0, 0, 1.0);
-    }
+    g(MESH.box, 0, 0, -0.15, 0.065, 0.092, 0.44, sk);
+    g(MESH.cyl, 0, 0.012, -0.48, 0.056, 0.32, 0.056, dk, 1.57);
+    g(MESH.cyl, 0, 0.015, -0.72, 0.022, 0.26, 0.022, dk, 1.57);
+    g(MESH.box, 0, -0.11, -0.18, 0.04, 0.15, 0.072, dk, -0.22);
+    g(MESH.box, 0, 0.085, -0.12, 0.048, 0.044, 0.09, dk);
+    g(MESH.sph, 0, 0.087, -0.12, 0.008, 0.008, 0.008, [0.95, 0.2, 0.2], 0, 0, 1.0);
+    g(MESH.cyl, 0.09, -0.15, 0.08, 0.088, 0.36, 0.088, sl, 1.2, -0.25);
+    g(MESH.sph, 0.01, -0.07, -0.04, 0.075, 0.095, 0.10, glv);
+    g(MESH.cyl, -0.14, -0.13, -0.16, 0.085, 0.42, 0.085, sl, 1.35, 0.45);
+    g(MESH.sph, -0.01, -0.042, -0.44, 0.09, 0.072, 0.10, glv);
+    if (muzzleAlpha > 0.05) g(MESH.sph, 0, 0.015, -0.84, 0.15 * muzzleAlpha, 0.15 * muzzleAlpha, 0.15 * muzzleAlpha, [0.98, 0.75, 0.14], 0, 0, 1.0);
   }
 
-  // --- WORLD MAP, WEAPONS & GAMEPLAY ---
+  // --- GAME LOGIC ---
   const WEAPONS = [
-    { name: 'M4A1 CARBINE', dmg: 36, rate: 130, mag: 30, max: 30, res: 120, kick: 0.045 },
-    { name: 'AWP SNIPER',   dmg: 115, rate: 850, mag: 5, max: 5, res: 25, kick: 0.11 },
-    { name: 'MP5 SMG',      dmg: 24, rate: 85,  mag: 35, max: 35, res: 140, kick: 0.03 }
+    { name: 'M4A1 CARBINE', dmg: 38, rate: 130, mag: 30, max: 30, res: 120, kick: 0.045 },
+    { name: 'AWP SNIPER',   dmg: 120, rate: 850, mag: 5, max: 5, res: 25, kick: 0.11 },
+    { name: 'MP5 SMG',      dmg: 25, rate: 85,  mag: 35, max: 35, res: 140, kick: 0.03 }
   ];
 
-  const MAP_BLOCKS = [
-    [0, 3, -65, 130, 6, 2, [0.58, 0.64, 0.72]],
-    [0, 3,  65, 130, 6, 2, [0.58, 0.64, 0.72]],
-    [-65, 3, 0, 2, 6, 130, [0.58, 0.64, 0.72]],
-    [ 65, 3, 0, 2, 6, 130, [0.58, 0.64, 0.72]],
-    [-16, 1.5, -16, 6, 3, 2.6, [0.02, 0.41, 0.63]],
-    [ 16, 1.5, -16, 6, 3, 2.6, [0.02, 0.41, 0.63]],
-    [-16, 1.5,  16, 6, 3, 2.6, [0.02, 0.41, 0.63]],
-    [ 16, 1.5,  16, 6, 3, 2.6, [0.02, 0.41, 0.63]],
-    [  0, 2.2, -28, 12, 4.4, 2, [0.60, 0.21, 0.07]],
-    [  0, 2.2,  28, 12, 4.4, 2, [0.60, 0.21, 0.07]],
-    [-28, 2.2,   0, 2, 4.4, 12, [0.60, 0.21, 0.07]],
-    [ 28, 2.2,   0, 2, 4.4, 12, [0.60, 0.21, 0.07]],
-    [ -8, 0.8,  -8, 1.6, 1.6, 1.6, [0.71, 0.33, 0.04]],
-    [  8, 0.8,  -8, 1.6, 1.6, 1.6, [0.71, 0.33, 0.04]],
-    [ -8, 0.8,   8, 1.6, 1.6, 1.6, [0.71, 0.33, 0.04]],
-    [  8, 0.8,   8, 1.6, 1.6, 1.6, [0.71, 0.33, 0.04]],
-    [ 36, 1.5, -34, 6, 3, 2.6, [0.02, 0.41, 0.63]],
-    [-36, 1.5,  34, 6, 3, 2.6, [0.02, 0.41, 0.63]]
-  ];
-
-  let active = false, hp = 100, armor = 100, strikes = 0, wave = 1;
+  let active = false, hp = 100, armor = 100, strikes = 0, wave = 1, missionClear = false;
   let curWep = 0, firing = false, ads = false, lastShot = 0;
-  let camX = 0, camY = 1.72, camZ = 0, yaw = 0, pitch = 0, velY = 0, onGround = true;
-  let gunKick = 0, muzzleAlpha = 0, bobTime = 0, reloadTimer = 0;
-  let enemies = [];
+  let camX = 0, camY = 1.72, camZ = 28, yaw = 0, pitch = 0, velY = 0, onGround = true;
+  let gunKick = 0, muzzleAlpha = 0, bobTime = 0, reloadTimer = 0, enemies = [];
 
-  function switchWep(idx) {
-    curWep = idx;
-    ads = false;
-    document.getElementById('scope').style.display = 'none';
-    document.querySelectorAll('.slot').forEach((el, i) => el.classList.toggle('active', i === idx));
-    updateHUD();
-  }
-
-  function toggleADS() {
-    ads = !ads;
-    document.getElementById('scope').style.display = (ads && curWep === 1) ? 'block' : 'none';
-  }
-
+  function switchWep(i) { curWep = i; ads = false; document.getElementById('scope').style.display = 'none'; document.querySelectorAll('.slot').forEach((e, idx) => e.classList.toggle('active', idx === i)); updateHUD(); }
+  function toggleADS() { ads = !ads; document.getElementById('scope').style.display = (ads && curWep === 1) ? 'block' : 'none'; }
   function reloadGun() {
-    const w = WEAPONS[curWep];
-    const need = w.max - w.mag;
+    const w = WEAPONS[curWep], need = w.max - w.mag;
     if (need > 0 && w.res > 0 && reloadTimer <= 0) {
-      reloadTimer = 1.0;
-      sfx(320, 520, 0.18, 'triangle', 0.12);
-      setTimeout(() => {
-        const take = Math.min(need, w.res);
-        w.mag += take;
-        w.res -= take;
-        updateHUD();
-      }, 450);
+      reloadTimer = 1.0; sfx(320, 520, 0.18, 'triangle', 0.12);
+      setTimeout(() => { const t = Math.min(need, w.res); w.mag += t; w.res -= t; updateHUD(); }, 450);
     }
   }
-
-  function addFeed(txt) {
-    const f = document.getElementById('feed');
-    const d = document.createElement('div');
-    d.className = 'f-msg';
-    d.innerText = txt;
-    f.prepend(d);
-    setTimeout(() => d.remove(), 3000);
-  }
+  function addFeed(t) { const f = document.getElementById('feed'), d = document.createElement('div'); d.className = 'f-msg'; d.innerText = t; f.prepend(d); setTimeout(() => d.remove(), 3000); }
 
   function spawnWave(n) {
     enemies = [];
-    const count = 8 + n * 2;
-    const baseHp = optDiff === 'cadet' ? 75 : (optDiff === 'vet' ? 105 : 140);
+    const count = 6 + n * 2, baseHp = optDiff === 'cadet' ? 75 : (optDiff === 'vet' ? 105 : 140);
     const cols = [[0.55, 0.16, 0.20], [0.24, 0.36, 0.25], [0.22, 0.29, 0.38]];
-
+    // Spawn close and mid-range patrols so soldiers are immediately visible
+    const spawnSpots = [[-6, 10], [7, 8], [-12, -4], [11, -6], [0, -14], [-15, -26], [14, -28], [0, -38], [-8, 18], [9, 16], [-18, 6], [18, 4]];
     for (let i = 0; i < count; i++) {
-      let ex, ez;
-      do {
-        ex = (Math.random() - 0.5) * 105;
-        ez = (Math.random() - 0.5) * 105;
-      } while (Math.hypot(ex - camX, ez - camZ) < 14);
-
-      enemies.push({
-        x: ex, z: ez, yaw: 0, hp: baseHp, maxHp: baseHp,
-        col: cols[i % cols.length], walk: Math.random() * 6,
-        cd: 50 + Math.floor(Math.random() * 60), hit: 0
-      });
+      const [ex, ez] = spawnSpots[i % spawnSpots.length];
+      enemies.push({ x: ex + (Math.random() - 0.5) * 3, z: ez + (Math.random() - 0.5) * 3, yaw: 0, hp: baseHp, maxHp: baseHp, col: cols[i % 3], walk: Math.random() * 6, cd: 55 + i * 8, hit: 0 });
     }
     updateHUD();
   }
 
   function startMatch() {
-    camX = 0; camY = 1.72; camZ = 0; yaw = 0; pitch = 0; velY = 0; onGround = true;
-    hp = 100; armor = 100; strikes = 0; wave = 1;
-    WEAPONS[0].mag = 30; WEAPONS[0].res = 120;
-    WEAPONS[1].mag = 5;  WEAPONS[1].res = 25;
-    WEAPONS[2].mag = 35; WEAPONS[2].res = 140;
-    switchWep(optGun);
-    spawnWave(1);
-    document.getElementById('lobby').style.display = 'none';
-    active = true;
+    camX = 0; camY = 1.72; camZ = 28; yaw = 0; pitch = 0; velY = 0; onGround = true;
+    hp = 100; armor = 100; strikes = 0; wave = 1; missionClear = false;
+    WEAPONS[0].mag = 30; WEAPONS[0].res = 120; WEAPONS[1].mag = 5; WEAPONS[1].res = 25; WEAPONS[2].mag = 35; WEAPONS[2].res = 140;
+    switchWep(optGun); spawnWave(1);
+    document.getElementById('lobby').style.display = 'none'; active = true;
     try { if (canvas.requestPointerLock) canvas.requestPointerLock(); } catch (e) {}
   }
 
-  function endMatch() {
-    active = false;
-    ads = false;
-    document.getElementById('scope').style.display = 'none';
+  function endMatch(won) {
+    active = false; ads = false; document.getElementById('scope').style.display = 'none';
     try { if (document.exitPointerLock) document.exitPointerLock(); } catch (e) {}
-    document.getElementById('lobby-title').innerText = `STRIKES: ${strikes} // WAVE ${wave}`;
-    document.getElementById('go-btn').innerText = 'DEPLOY AGAIN';
+    document.getElementById('lobby-title').innerText = won ? `🏆 MISSION ACCOMPLISHED! (${strikes} STRIKES)` : `MISSION FAILED // ${strikes} STRIKES`;
+    document.getElementById('go-btn').innerText = 'PLAY MISSION AGAIN';
     document.getElementById('lobby').style.display = 'flex';
   }
 
@@ -637,219 +488,162 @@
     document.getElementById('arm-bar').style.width = `${Math.max(0, armor)}%`;
     document.getElementById('alive-el').innerText = enemies.length;
     document.getElementById('score-el').innerText = strikes;
-    document.getElementById('wave-el').innerText = wave;
+    document.getElementById('wave-el').innerText = `${wave}/3`;
+    const mBox = document.getElementById('mission-box');
+    if (missionClear) mBox.innerText = 'GOAL: ALL WAVES CLEARED! RUN TO THE GOLDEN BEACON (NORTH) TO WIN!';
+    else mBox.innerText = `GOAL: ELIMINATE WAVE ${wave}/3 SOLDIERS (${enemies.length} REMAINING)`;
     const w = WEAPONS[curWep];
     document.getElementById('w-name').innerText = w.name;
     document.getElementById('w-mag').innerHTML = `${w.mag} <span>/ ${w.res}</span>`;
   }
 
   function shootWeapon() {
-    const now = Date.now();
-    const w = WEAPONS[curWep];
+    const now = Date.now(), w = WEAPONS[curWep];
     if (reloadTimer > 0 || now - lastShot < w.rate) return;
     if (w.mag <= 0) { reloadGun(); return; }
+    lastShot = now; w.mag--; gunKick = w.kick; muzzleAlpha = 1.0;
+    sfx(curWep === 1 ? 180 : 420, 65, 0.11, 'sawtooth', 0.14); updateHUD();
 
-    lastShot = now;
-    w.mag--;
-    gunKick = w.kick;
-    muzzleAlpha = 1.0;
-    sfx(curWep === 1 ? 180 : 420, 65, 0.11, 'sawtooth', 0.14);
-    updateHUD();
-
-    // 3D Ray-Sphere Intersection from Crosshair Center
-    const dirX = -Math.sin(yaw) * Math.cos(pitch);
-    const dirY = Math.sin(pitch);
-    const dirZ = -Math.cos(yaw) * Math.cos(pitch);
-
-    let hitEnemy = null, bestDist = 140;
+    const dx = -Math.sin(yaw) * Math.cos(pitch), dy = Math.sin(pitch), dz = -Math.cos(yaw) * Math.cos(pitch);
+    let hit = null, best = 140;
     enemies.forEach(en => {
-      const tx = en.x - camX, ty = 1.25 - camY, tz = en.z - camZ;
-      const proj = tx * dirX + ty * dirY + tz * dirZ;
-      if (proj > 0 && proj < bestDist) {
-        const perpSq = (tx*tx + ty*ty + tz*tz) - proj * proj;
-        if (perpSq < 0.34) {
-          bestDist = proj;
-          hitEnemy = en;
-        }
-      }
+      const tx = en.x - camX, ty = 1.2 - camY, tz = en.z - camZ, proj = tx * dx + ty * dy + tz * dz;
+      if (proj > 0 && proj < best && (tx*tx + ty*ty + tz*tz - proj*proj) < 0.38) { best = proj; hit = en; }
     });
-
-    if (hitEnemy) {
-      hitEnemy.hp -= w.dmg;
-      hitEnemy.hit = 5;
-      const hm = document.getElementById('hitmark');
-      hm.style.opacity = '1';
-      setTimeout(() => hm.style.opacity = '0', 100);
+    if (hit) {
+      hit.hp -= w.dmg; hit.hit = 5;
+      const hm = document.getElementById('hitmark'); hm.style.opacity = '1'; setTimeout(() => hm.style.opacity = '0', 100);
       sfx(880, 1200, 0.06, 'sine', 0.12);
-
-      if (hitEnemy.hp <= 0) {
-        enemies = enemies.filter(e => e !== hitEnemy);
-        strikes++;
-        armor = Math.min(100, armor + 15);
+      if (hit.hp <= 0) {
+        enemies = enemies.filter(e => e !== hit); strikes++; armor = Math.min(100, armor + 15);
         addFeed(`YOU ➔ [${w.name}] ➔ STRIKE`);
-        updateHUD();
         if (enemies.length === 0) {
-          wave++;
-          hp = Math.min(100, hp + 35);
-          addFeed(`WAVE ${wave} INCOMING!`);
-          spawnWave(wave);
+          if (wave < 3) { wave++; hp = Math.min(100, hp + 40); addFeed(`WAVE ${wave}/3 INCOMING!`); spawnWave(wave); }
+          else { missionClear = true; addFeed('AREA SECURE! CAPTURE THE GOLDEN BEACON!'); }
         }
+        updateHUD();
       }
     }
   }
 
-  // --- CONTROLS ---
   const keys = {};
   window.addEventListener('keydown', e => {
     keys[e.code] = true;
-    if (e.code === 'Digit1') switchWep(0);
-    if (e.code === 'Digit2') switchWep(1);
-    if (e.code === 'Digit3') switchWep(2);
-    if (e.code === 'KeyR') reloadGun();
-    if (e.code === 'Space' && onGround && active) { velY = 0.16; onGround = false; }
+    if (e.code === 'Digit1') switchWep(0); if (e.code === 'Digit2') switchWep(1); if (e.code === 'Digit3') switchWep(2);
+    if (e.code === 'KeyR') reloadGun(); if (e.code === 'Space' && onGround && active) { velY = 0.16; onGround = false; }
   });
   window.addEventListener('keyup', e => keys[e.code] = false);
 
-  let dragLook = false, lastX = 0, lastY = 0;
+  let drag = false, lx = 0, ly = 0;
   window.addEventListener('mousedown', e => {
     if (!active || e.target.tagName === 'BUTTON') return;
-    if (e.button === 0) {
-      firing = true; dragLook = true; lastX = e.clientX; lastY = e.clientY;
-      try { if (canvas.requestPointerLock && document.pointerLockElement !== canvas) canvas.requestPointerLock(); } catch (err) {}
-    } else if (e.button === 2) toggleADS();
+    if (e.button === 0) { firing = true; drag = true; lx = e.clientX; ly = e.clientY; try { if (canvas.requestPointerLock && document.pointerLockElement !== canvas) canvas.requestPointerLock(); } catch (err) {} }
+    else if (e.button === 2) toggleADS();
   });
   window.addEventListener('mousemove', e => {
     if (!active) return;
-    const sens = ads ? 0.0012 : 0.0024;
-    if (document.pointerLockElement === canvas) {
-      yaw -= e.movementX * sens;
-      pitch = Math.max(-0.85, Math.min(0.85, pitch - e.movementY * sens));
-    } else if (dragLook) {
-      yaw -= (e.clientX - lastX) * sens * 1.8;
-      pitch = Math.max(-0.85, Math.min(0.85, pitch - (e.clientY - lastY) * sens * 1.8));
-      lastX = e.clientX; lastY = e.clientY;
-    }
+    const s = ads ? 0.0012 : 0.0024;
+    if (document.pointerLockElement === canvas) { yaw -= e.movementX * s; pitch = Math.max(-0.85, Math.min(0.85, pitch - e.movementY * s)); }
+    else if (drag) { yaw -= (e.clientX - lx) * s * 1.8; pitch = Math.max(-0.85, Math.min(0.85, pitch - (e.clientY - ly) * s * 1.8)); lx = e.clientX; ly = e.clientY; }
   });
-  window.addEventListener('mouseup', e => { if (e.button === 0) { firing = false; dragLook = false; } });
+  window.addEventListener('mouseup', e => { if (e.button === 0) { firing = false; drag = false; } });
   window.addEventListener('contextmenu', e => e.preventDefault());
 
-  function canWalkTo(nx, nz) {
-    if (Math.abs(nx) > 63 || Math.abs(nz) > 63) return false;
-    for (const [bx, , bz, bw, , bd] of MAP_BLOCKS) {
-      if (Math.abs(nx - bx) < bw * 0.5 + 0.45 && Math.abs(nz - bz) < bd * 0.5 + 0.45) return false;
-    }
-    return true;
+  function canWalk(nx, nz) {
+    if (Math.abs(nx) > 65 || Math.abs(nz) > 65) return false;
+    return !COLLIDERS.some(c => Math.abs(nx - c.x) < c.hw && Math.abs(nz - c.z) < c.hd);
   }
 
-  // --- MAIN GPU RENDER LOOP ---
   const radarCtx = document.getElementById('radar').getContext('2d');
+  let tSec = 0;
 
   function animate() {
     requestAnimationFrame(animate);
+    tSec += 0.016;
 
     if (active) {
-      const speed = 0.16;
-      const fwdX = -Math.sin(yaw), fwdZ = -Math.cos(yaw);
-      const rightX = Math.cos(yaw), rightZ = -Math.sin(yaw);
+      const spd = 0.16, fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw);
       let mx = 0, mz = 0;
-
-      if (keys['KeyW'] || keys['ArrowUp'])    { mx += fwdX; mz += fwdZ; }
-      if (keys['KeyS'] || keys['ArrowDown'])  { mx -= fwdX; mz -= fwdZ; }
-      if (keys['KeyD'] || keys['ArrowRight']) { mx += rightX; mz += rightZ; }
-      if (keys['KeyA'] || keys['ArrowLeft'])  { mx -= rightX; mz -= rightZ; }
-
+      if (keys['KeyW'] || keys['ArrowUp']) { mx += fx; mz += fz; }
+      if (keys['KeyS'] || keys['ArrowDown']) { mx -= fx; mz -= fz; }
+      if (keys['KeyD'] || keys['ArrowRight']) { mx += rx; mz += rz; }
+      if (keys['KeyA'] || keys['ArrowLeft']) { mx -= rx; mz -= rz; }
       const len = Math.hypot(mx, mz);
       if (len > 0) {
-        const nx = camX + (mx / len) * speed;
-        const nz = camZ + (mz / len) * speed;
-        if (canWalkTo(nx, camZ)) camX = nx;
-        if (canWalkTo(camX, nz)) camZ = nz;
+        const nx = camX + (mx / len) * spd, nz = camZ + (mz / len) * spd;
+        if (canWalk(nx, camZ)) camX = nx;
+        if (canWalk(camX, nz)) camZ = nz;
         bobTime += 0.22;
       }
 
       camY += velY;
-      if (camY > 1.72) velY -= 0.009;
-      else { camY = 1.72; velY = 0; onGround = true; }
+      if (camY > 1.72) velY -= 0.009; else { camY = 1.72; velY = 0; onGround = true; }
+
+      // Check Victory at Golden Extraction Beacon (0, -45)
+      if (missionClear && Math.hypot(camX, camZ + 45) < 4.5) { endMatch(true); return; }
 
       if (firing) shootWeapon();
-      gunKick *= 0.75;
-      muzzleAlpha *= 0.65;
+      gunKick *= 0.75; muzzleAlpha *= 0.65;
       if (reloadTimer > 0) reloadTimer = Math.max(0, reloadTimer - 0.035);
 
       const botRate = optDiff === 'cadet' ? 110 : (optDiff === 'vet' ? 75 : 48);
       enemies.forEach(en => {
         if (en.hit > 0) en.hit--;
-        const dx = camX - en.x, dz = camZ - en.z;
-        const dist = Math.hypot(dx, dz);
+        const dx = camX - en.x, dz = camZ - en.z, dist = Math.hypot(dx, dz);
         en.yaw = Math.atan2(dx, dz);
-
-        if (dist < 45 && dist > 6) {
+        if (dist < 42 && dist > 4.5) {
           const vx = (dx / dist) * 0.055, vz = (dz / dist) * 0.055;
-          if (canWalkTo(en.x + vx, en.z + vz)) {
-            en.x += vx; en.z += vz;
-            en.walk += 0.18;
-          }
+          if (canWalk(en.x + vx, en.z + vz)) { en.x += vx; en.z += vz; en.walk += 0.18; }
         }
-
-        if (dist < 32) {
+        if (dist < 30) {
           en.cd--;
           if (en.cd <= 0) {
             en.cd = botRate;
-            const dmg = optDiff === 'cadet' ? 6 : (optDiff === 'vet' ? 10 : 15);
-            if (armor > 0) armor = Math.max(0, armor - dmg);
-            else hp -= dmg;
+            const dmg = optDiff === 'cadet' ? 5 : (optDiff === 'vet' ? 9 : 14);
+            if (armor > 0) armor = Math.max(0, armor - dmg); else hp -= dmg;
             updateHUD();
-            const fl = document.getElementById('flash');
-            fl.style.boxShadow = 'inset 0 0 85px rgba(239, 68, 68, 0.75)';
-            setTimeout(() => fl.style.boxShadow = 'inset 0 0 70px rgba(239, 68, 68, 0)', 140);
-            if (hp <= 0) endMatch();
+            const fl = document.getElementById('flash'); fl.style.boxShadow = 'inset 0 0 85px rgba(239,68,68,0.75)';
+            setTimeout(() => fl.style.boxShadow = 'inset 0 0 70px rgba(239,68,68,0)', 140);
+            if (hp <= 0) endMatch(false);
           }
         }
       });
     }
 
-    // Clear Sky & Depth Buffer
-    gl.clearColor(0.53, 0.81, 0.92, 1.0);
+    gl.clearColor(0.55, 0.82, 0.95, 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-
     const fov = (ads ? (curWep === 1 ? 24 : 46) : 72) * Math.PI / 180;
     const proj = M4.persp(fov, canvas.width / canvas.height, 0.08, 250);
-    const camWorld = M4.mul(M4.trans(camX, camY, camZ), M4.mul(M4.rotY(yaw), M4.rotX(pitch)));
-    const view = M4.mul(M4.rotX(-pitch), M4.mul(M4.rotY(-yaw), M4.trans(-camX, -camY, -camZ)));
+    const camWorld = M4.mul(M4.tr(camX, camY, camZ), M4.mul(M4.ry(yaw), M4.rx(pitch)));
+    const view = M4.mul(M4.rx(-pitch), M4.mul(M4.ry(-yaw), M4.tr(-camX, -camY, -camZ)));
 
-    gl.uniformMatrix4fv(uProjLoc, false, proj);
-    gl.uniformMatrix4fv(uViewLoc, false, view);
-    gl.uniform3fv(uCamPosLoc, [camX, camY, camZ]);
+    gl.uniformMatrix4fv(loc.proj, false, proj);
+    gl.uniformMatrix4fv(loc.view, false, view);
+    gl.uniform3fv(loc.cam, [camX, camY, camZ]);
 
-    // Ground Plane
-    drawMesh(MESH.box, M4.mul(M4.trans(0, -0.5, 0), M4.scale(160, 1, 160)), [0.74, 0.65, 0.48]);
+    renderEnvironment(tSec);
+    enemies.forEach(renderSoldier);
+    renderFPWeapon(camWorld);
 
-    // Arena Walls & Containers
-    MAP_BLOCKS.forEach(([bx, by, bz, bw, bh, bd, col]) => {
-      drawMesh(MESH.box, M4.mul(M4.trans(bx, by, bz), M4.scale(bw, bh, bd)), col);
-    });
-
-    // Real 3D Soldiers
-    enemies.forEach(renderRealSoldier);
-
-    // First-Person 3D Rifle & Hands
-    renderFirstPersonWeapon(camWorld);
-
-    // Radar
-    radarCtx.clearRect(0, 0, 
-118, 118);
-    radarCtx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
-    radarCtx.beginPath(); radarCtx.arc(59, 59, 36, 0, Math.PI * 2); radarCtx.stroke();
+    // Radar (Shows Enemies in Red + Extraction Beacon in Gold)
+    radarCtx.clearRect(0, 0, 116, 116);
+    radarCtx.strokeStyle = 'rgba(56,189,248,0.25)';
+    radarCtx.beginPath(); radarCtx.arc(58, 58, 36, 0, Math.PI * 2); radarCtx.stroke();
     radarCtx.fillStyle = '#38bdf8';
-    radarCtx.beginPath(); radarCtx.arc(59, 59, 4, 0, Math.PI * 2); radarCtx.fill();
+    radarCtx.beginPath(); radarCtx.arc(58, 58, 4, 0, Math.PI * 2); radarCtx.fill();
+
+    // Beacon dot on radar
+    const bdx = 0 - camX, bdz = -45 - camZ, bd = Math.min(50, Math.hypot(bdx, bdz) * 1.1);
+    const ba = Math.atan2(bdz, bdx) + yaw - Math.PI / 2;
+    radarCtx.fillStyle = '#fbbf24';
+    radarCtx.beginPath(); radarCtx.arc(58 + Math.cos(ba) * bd, 58 + Math.sin(ba) * bd, 4, 0, Math.PI * 2); radarCtx.fill();
 
     enemies.forEach(en => {
-      const dx = en.x - camX, dz = en.z - camZ;
-      const d = Math.hypot(dx, dz) * 1.1;
+      const dx = en.x - camX, dz = en.z - camZ, d = Math.hypot(dx, dz) * 1.1;
       if (d < 52) {
         const ang = Math.atan2(dz, dx) + yaw - Math.PI / 2;
         radarCtx.fillStyle = '#ef4444';
-        radarCtx.beginPath(); radarCtx.arc(59 + Math.cos(ang) * d, 59 + Math.sin(ang) * d, 3.2, 0, Math.PI * 2); radarCtx.fill();
+        radarCtx.beginPath(); radarCtx.arc(58 + Math.cos(ang) * d, 58 + Math.sin(ang) * d, 3.2, 0, Math.PI * 2); radarCtx.fill();
       }
     });
   }
@@ -858,3 +652,4 @@
 </script>
 </body>
 </html>
+
