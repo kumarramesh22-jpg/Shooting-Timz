@@ -3,232 +3,195 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SHOOTING TIMZ // Tactical FPS Strike</title>
+  <title>SHOOTING TIMZ // True 3D FPS Online Strike</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
-    body { overflow: hidden; background: #090d16; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #f8fafc; }
-    #fps-canvas { display: block; width: 100vw; height: 100vh; }
+    body { overflow: hidden; background: #0b1120; font-family: 'Segoe UI', Roboto, Arial, sans-serif; color: #f8fafc; }
+    #view { display: block; width: 100vw; height: 100vh; }
 
-    /* Tactical FPS HUD */
+    /* Pro FPS HUD */
     #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
 
-    /* Top Center Match Scoreboard */
-    .scoreboard {
+    .top-center {
       position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
-      display: flex; align-items: center; gap: 14px;
-      background: rgba(10, 15, 28, 0.85); border: 1px solid rgba(56, 189, 248, 0.35);
-      padding: 6px 20px; border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+      display: flex; align-items: center; gap: 16px;
+      background: rgba(11, 17, 32, 0.86); border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 6px 22px; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,0.5);
     }
-    .sb-item { text-align: center; }
-    .sb-label { font-size: 9px; font-weight: 800; color: #94a3b8; letter-spacing: 1px; }
-    .sb-val { font-size: 18px; font-weight: 900; color: #38bdf8; }
-    .sb-val.gold { color: #fbbf24; }
-    .sb-div { width: 1px; height: 24px; background: rgba(255,255,255,0.15); }
+    .stat { text-align: center; }
+    .stat-lbl { font-size: 9px; font-weight: 800; color: #94a3b8; letter-spacing: 1px; }
+    .stat-num { font-size: 18px; font-weight: 900; color: #38bdf8; }
+    .stat-num.gold { color: #fbbf24; }
+    .sep { width: 1px; height: 24px; background: rgba(255,255,255,0.15); }
 
-    /* Top Left Radar */
-    #radar-wrap { position: absolute; top: 12px; left: 14px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-    #radar { width: 118px; height: 118px; border-radius: 50%; border: 2px solid #38bdf8; background: rgba(8, 13, 24, 0.88); box-shadow: 0 0 15px rgba(56,189,248,0.3); }
-    .radar-tag { font-size: 10px; font-weight: 800; color: #38bdf8; letter-spacing: 1px; background: rgba(8,13,24,0.8); padding: 2px 8px; border-radius: 4px; }
+    /* Radar */
+    #radar-box { position: absolute; top: 12px; left: 14px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    #radar { width: 116px; height: 116px; border-radius: 50%; border: 2px solid #38bdf8; background: rgba(9, 14, 26, 0.88); box-shadow: 0 0 15px rgba(56,189,248,0.3); }
+    .radar-lbl { font-size: 10px; font-weight: 800; color: #38bdf8; letter-spacing: 1px; background: rgba(9,14,26,0.8); padding: 2px 8px; border-radius: 4px; }
 
-    /* Top Right Kill Feed */
-    #killfeed { position: absolute; top: 12px; right: 14px; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
-    .kf-msg { background: rgba(15, 23, 42, 0.85); border-right: 3px solid #f97316; padding: 4px 10px; border-radius: 4px; font-size: 11px; font-weight: 700; animation: fadeIn 0.2s ease; }
+    /* Kill Feed */
+    #feed { position: absolute; top: 12px; right: 14px; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+    .feed-item { background: rgba(15, 23, 42, 0.88); border-right: 3px solid #f97316; padding: 5px 10px; border-radius: 4px; font-size: 11px; font-weight: 700; }
 
-    /* Dynamic FPS Crosshair & Hitmarker */
+    /* Crosshair & Hitmarker */
     #crosshair { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 32px; height: 32px; }
-    .ch-line { position: absolute; background: #4ade80; box-shadow: 0 0 4px #000; transition: all 0.08s; }
-    .ch-top { top: 2px; left: 15px; width: 2px; height: 8px; }
-    .ch-bot { bottom: 2px; left: 15px; width: 2px; height: 8px; }
-    .ch-left { left: 2px; top: 15px; width: 8px; height: 2px; }
-    .ch-right { right: 2px; top: 15px; width: 8px; height: 2px; }
-    .ch-dot { position: absolute; top: 15px; left: 15px; width: 2px; height: 2px; background: #fff; }
-    #hitmarker {
-      position: absolute; top: 50%; left: 50%; width: 24px; height: 24px;
-      transform: translate(-50%, -50%) rotate(45deg); opacity: 0; transition: opacity 0.1s;
-    }
-    #hitmarker::before, #hitmarker::after { content: ''; position: absolute; background: #ef4444; }
-    #hitmarker::before { top: 11px; left: 0; width: 24px; height: 2px; }
-    #hitmarker::after { left: 11px; top: 0; width: 2px; height: 24px; }
+    .ch { position: absolute; background: #4ade80; box-shadow: 0 0 4px #000; }
+    .ch-t { top: 2px; left: 15px; width: 2px; height: 8px; }
+    .ch-b { bottom: 2px; left: 15px; width: 2px; height: 8px; }
+    .ch-l { left: 2px; top: 15px; width: 8px; height: 2px; }
+    .ch-r { right: 2px; top: 15px; width: 8px; height: 2px; }
+    .ch-c { position: absolute; top: 15px; left: 15px; width: 2px; height: 2px; background: #fff; }
+    #hitmark { position: absolute; top: 50%; left: 50%; width: 24px; height: 24px; transform: translate(-50%, -50%) rotate(45deg); opacity: 0; transition: opacity 0.08s; }
+    #hitmark::before, #hitmark::after { content: ''; position: absolute; background: #ef4444; }
+    #hitmark::before { top: 11px; left: 0; width: 24px; height: 2px; }
+    #hitmark::after { left: 11px; top: 0; width: 2px; height: 24px; }
 
-    /* Sniper Scope Overlay */
-    #scope-overlay {
-      position: fixed; inset: 0; pointer-events: none; display: none; z-index: 9;
-      background: radial-gradient(circle, transparent 28%, rgba(5, 8, 15, 0.96) 30%);
-    }
-    #scope-overlay::before, #scope-overlay::after { content: ''; position: absolute; background: rgba(56, 189, 248, 0.55); }
-    #scope-overlay::before { top: 50%; left: 0; right: 0; height: 1px; }
-    #scope-overlay::after { left: 50%; top: 0; bottom: 0; width: 1px; }
+    /* Scope Overlay */
+    #scope { position: fixed; inset: 0; pointer-events: none; display: none; z-index: 9; background: radial-gradient(circle, transparent 27%, rgba(4, 7, 14, 0.97) 29%); }
+    #scope::before, #scope::after { content: ''; position: absolute; background: rgba(56, 189, 248, 0.6); }
+    #scope::before { top: 50%; left: 0; right: 0; height: 1px; }
+    #scope::after { left: 50%; top: 0; bottom: 0; width: 1px; }
 
-    /* Bottom Left Vital Bars */
+    /* Vitals */
     .vitals {
-      position: absolute; bottom: 16px; left: 16px; width: 230px;
-      background: rgba(10, 15, 28, 0.85); border: 1px solid rgba(255,255,255,0.15);
+      position: absolute; bottom: 16px; left: 16px; width: 225px;
+      background: rgba(11, 17, 32, 0.86); border: 1px solid rgba(255,255,255,0.16);
       padding: 10px 14px; border-radius: 10px; display: flex; flex-direction: column; gap: 8px;
     }
     .v-row { display: flex; flex-direction: column; gap: 3px; }
-    .v-head { display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; }
-    .v-bar { height: 7px; background: #1e293b; border-radius: 4px; overflow: hidden; }
-    #armor-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #0284c7, #38bdf8); transition: width 0.15s; }
-    #hp-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #10b981, #34d399); transition: width 0.15s; }
+    .v-top { display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; }
+    .v-bg { height: 7px; background: #1e293b; border-radius: 4px; overflow: hidden; }
+    #arm-bar { height: 100%; width: 100%; background: linear-gradient(90deg, #0284c7, #38bdf8); transition: width 0.15s; }
+    #hp-bar { height: 100%; width: 100%; background: linear-gradient(90deg, #10b981, #34d399); transition: width 0.15s; }
 
-    /* Bottom Right Weapon & Ammo Panel */
-    .weapon-hud {
-      position: absolute; bottom: 16px; right: 16px;
-      display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: auto;
-    }
-    .w-slots { display: flex; gap: 6px; }
-    .w-slot {
-      background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.2);
-      color: #94a3b8; padding: 6px 10px; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer;
-    }
-    .w-slot.active { background: #0284c7; color: #fff; border-color: #7dd3fc; }
-    .ammo-panel {
-      background: rgba(10, 15, 28, 0.88); border: 1px solid rgba(56, 189, 248, 0.35);
-      padding: 8px 16px; border-radius: 10px; text-align: right; min-width: 165px;
-    }
-    #w-title { font-size: 11px; font-weight: 800; color: #38bdf8; letter-spacing: 0.8px; }
-    #w-ammo { font-size: 24px; font-weight: 900; line-height: 1.1; }
-    #w-ammo span { font-size: 13px; color: #94a3b8; }
+    /* Weapon Panel */
+    .wep-box { position: absolute; bottom: 16px; right: 16px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: auto; }
+    .slots { display: flex; gap: 6px; }
+    .slot { background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(255,255,255,0.2); color: #94a3b8; padding: 6px 10px; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .slot.active { background: #0284c7; color: #fff; border-color: #7dd3fc; }
+    .ammo-card { background: rgba(11, 17, 32, 0.9); border: 1px solid rgba(56, 189, 248, 0.35); padding: 8px 16px; border-radius: 10px; text-align: right; min-width: 165px; }
+    #w-name { font-size: 11px; font-weight: 800; color: #38bdf8; }
+    #w-mag { font-size: 24px; font-weight: 900; }
+    #w-mag span { font-size: 13px; color: #94a3b8; }
 
-    /* Touch Controls (Auto-usable on Mobile/Touch) */
-    .touch-controls { position: absolute; bottom: 115px; right: 16px; display: flex; gap: 8px; pointer-events: auto; }
-    .t-btn {
-      width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.35);
-      background: rgba(15, 23, 42, 0.82); color: #fff; font-size: 10px; font-weight: 800; cursor: pointer;
-    }
-    #t-fire { width: 64px; height: 64px; background: radial-gradient(circle, #ef4444, #b91c1c); border-color: #fca5a5; font-size: 12px; }
+    /* Action Buttons */
+    .btns { position: absolute; bottom: 115px; right: 16px; display: flex; gap: 8px; pointer-events: auto; }
+    .btn-act { width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.35); background: rgba(15, 23, 42, 0.85); color: #fff; font-size: 10px; font-weight: 800; cursor: pointer; }
+    #btn-shoot { width: 64px; height: 64px; background: radial-gradient(circle, #ef4444, #b91c1c); border-color: #fca5a5; font-size: 12px; }
 
-    /* Damage Flash */
-    #dmg-flash { position: fixed; inset: 0; pointer-events: none; box-shadow: inset 0 0 70px rgba(239, 68, 68, 0); transition: box-shadow 0.15s; z-index: 8; }
+    #flash { position: fixed; inset: 0; pointer-events: none; box-shadow: inset 0 0 70px rgba(239, 68, 68, 0); transition: box-shadow 0.15s; z-index: 8; }
 
-    /* Lobby Overlay */
-    #lobby {
-      position: fixed; inset: 0; background: rgba(6, 10, 20, 0.88); backdrop-filter: blur(8px);
-      display: flex; align-items: center; justify-content: center; z-index: 100; pointer-events: auto;
-    }
-    .lobby-card {
-      background: linear-gradient(165deg, #111827, #090d16); border: 1px solid rgba(56, 189, 248, 0.4);
-      border-radius: 16px; padding: 26px 30px; max-width: 460px; width: 92%; text-align: center;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.75);
-    }
-    .tag-pill { display: inline-block; background: linear-gradient(90deg, #0284c7, #38bdf8); padding: 4px 14px; border-radius: 20px; font-size: 10px; font-weight: 900; letter-spacing: 1.2px; margin-bottom: 10px; }
+    /* Lobby */
+    #lobby { position: fixed; inset: 0; background: rgba(6, 10, 20, 0.86); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; z-index: 100; pointer-events: auto; }
+    .card { background: linear-gradient(165deg, #111827, #090d16); border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 16px; padding: 26px 30px; max-width: 460px; width: 92%; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.75); }
+    .pill { display: inline-block; background: linear-gradient(90deg, #0284c7, #38bdf8); padding: 4px 14px; border-radius: 20px; font-size: 10px; font-weight: 900; letter-spacing: 1.2px; margin-bottom: 10px; }
     h1 { font-size: 30px; font-weight: 900; letter-spacing: 1.5px; margin-bottom: 6px; }
     .sub { font-size: 12px; color: #94a3b8; margin-bottom: 16px; }
     .lbl { font-size: 11px; font-weight: 800; color: #cbd5e1; margin: 12px 0 7px; letter-spacing: 0.8px; }
     .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-    .chip {
-      background: #1e293b; border: 1px solid rgba(255,255,255,0.16); color: #e2e8f0;
-      padding: 8px 13px; border-radius: 8px; font-size: 11px; font-weight: 800; cursor: pointer;
-    }
+    .chip { background: #1e293b; border: 1px solid rgba(255,255,255,0.16); color: #e2e8f0; padding: 8px 13px; border-radius: 8px; font-size: 11px; font-weight: 800; cursor: pointer; }
     .chip.sel { background: rgba(2, 132, 199, 0.32); border-color: #38bdf8; color: #fff; box-shadow: 0 0 12px rgba(56,189,248,0.35); }
-    #play-btn {
-      margin-top: 20px; width: 100%; padding: 14px; border: none; border-radius: 10px;
-      background: linear-gradient(90deg, #f97316, #ea580c); color: #fff; font-size: 15px;
-      font-weight: 900; letter-spacing: 1.2px; cursor: pointer; box-shadow: 0 6px 20px rgba(249,115,22,0.45);
-    }
-    #play-btn:hover { filter: brightness(1.08); }
+    #go-btn { margin-top: 20px; width: 100%; padding: 14px; border: none; border-radius: 10px; background: linear-gradient(90deg, #f97316, #ea580c); color: #fff; font-size: 15px; font-weight: 900; letter-spacing: 1.2px; cursor: pointer; box-shadow: 0 6px 20px rgba(249,115,22,0.45); }
     .help { margin-top: 12px; font-size: 11px; color: #94a3b8; line-height: 1.5; }
   </style>
 </head>
 <body>
 
-<canvas id="fps-canvas"></canvas>
-<div id="scope-overlay"></div>
-<div id="dmg-flash"></div>
+<canvas id="view"></canvas>
+<div id="scope"></div>
+<div id="flash"></div>
 
 <div id="hud">
-  <div id="radar-wrap">
-    <canvas id="radar" width="118" height="118"></canvas>
-    <div class="radar-tag">TACTICAL RADAR</div>
+  <div id="radar-box">
+    <canvas id="radar" width="116" height="116"></canvas>
+    <div class="radar-lbl">TACTICAL RADAR</div>
   </div>
 
-  <div class="scoreboard">
-    <div class="sb-item"><div class="sb-label">HOSTILES</div><div class="sb-val" id="alive-num">12</div></div>
-    <div class="sb-div"></div>
-    <div class="sb-item"><div class="sb-label">STRIKES</div><div class="sb-val gold" id="score-num">0</div></div>
-    <div class="sb-div"></div>
-    <div class="sb-item"><div class="sb-label">WAVE</div><div class="sb-val" id="wave-num">1</div></div>
+  <div class="top-center">
+    <div class="stat"><div class="stat-lbl">HOSTILES</div><div class="stat-num" id="alive-el">10</div></div>
+    <div class="sep"></div>
+    <div class="stat"><div class="stat-lbl">STRIKES</div><div class="stat-num gold" id="score-el">0</div></div>
+    <div class="sep"></div>
+    <div class="stat"><div class="stat-lbl">WAVE</div><div class="stat-num" id="wave-el">1</div></div>
   </div>
 
-  <div id="killfeed"></div>
+  <div id="feed"></div>
 
   <div id="crosshair">
-    <div class="ch-line ch-top"></div>
-    <div class="ch-line ch-bot"></div>
-    <div class="ch-line ch-left"></div>
-    <div class="ch-line ch-right"></div>
-    <div class="ch-dot"></div>
+    <div class="ch ch-t"></div><div class="ch ch-b"></div>
+    <div class="ch ch-l"></div><div class="ch ch-r"></div>
+    <div class="ch-c"></div>
   </div>
-  <div id="hitmarker"></div>
+  <div id="hitmark"></div>
 
   <div class="vitals">
     <div class="v-row">
-      <div class="v-head"><span>TACTICAL ARMOR</span><span id="armor-txt">100</span></div>
-      <div class="v-bar"><div id="armor-fill"></div></div>
+      <div class="v-top"><span>TACTICAL ARMOR</span><span id="arm-txt">100</span></div>
+      <div class="v-bg"><div id="arm-bar"></div></div>
     </div>
     <div class="v-row">
-      <div class="v-head"><span>HEALTH</span><span id="hp-txt">100</span></div>
-      <div class="v-bar"><div id="hp-fill"></div></div>
+      <div class="v-top"><span>HEALTH</span><span id="hp-txt">100</span></div>
+      <div class="v-bg"><div id="hp-bar"></div></div>
     </div>
   </div>
 
-  <div class="touch-controls">
-    <button type="button" class="t-btn" onclick="reloadGun()">RELOAD</button>
-    <button type="button" class="t-btn" onclick="toggleADS()">SCOPE</button>
-    <button type="button" class="t-btn" id="t-fire" onmousedown="firing=true" onmouseup="firing=false" ontouchstart="firing=true" ontouchend="firing=false">FIRE</button>
+  <div class="btns">
+    <button type="button" class="btn-act" onclick="reloadGun()">RELOAD</button>
+    <button type="button" class="btn-act" onclick="toggleADS()">SCOPE</button>
+    <button type="button" class="btn-act" id="btn-shoot" onmousedown="firing=true" onmouseup="firing=false" ontouchstart="firing=true" ontouchend="firing=false">FIRE</button>
   </div>
 
-  <div class="weapon-hud">
-    <div class="w-slots">
-      <button type="button" class="w-slot active" onclick="switchWeapon(0)">[1] M4A1 STRIKE</button>
-      <button type="button" class="w-slot" onclick="switchWeapon(1)">[2] AWP SNIPER</button>
-      <button type="button" class="w-slot" onclick="switchWeapon(2)">[3] MP5 SMG</button>
+  <div class="wep-box">
+    <div class="slots">
+      <button type="button" class="slot active" onclick="switchWep(0)">[1] M4A1 STRIKE</button>
+      <button type="button" class="slot" onclick="switchWep(1)">[2] AWP SNIPER</button>
+      <button type="button" class="slot" onclick="switchWep(2)">[3] MP5 SMG</button>
     </div>
-    <div class="ammo-panel">
-      <div id="w-title">M4A1 STRIKE</div>
-      <div id="w-ammo">30 <span>/ 120</span></div>
+    <div class="ammo-card">
+      <div id="w-name">M4A1 STRIKE</div>
+      <div id="w-mag">30 <span>/ 120</span></div>
     </div>
   </div>
 </div>
 
 <div id="lobby">
-  <div class="lobby-card">
-    <div class="tag-pill">FIRST-PERSON TACTICAL SHOOTER</div>
+  <div class="card">
+    <div class="pill">TRUE 3D HUMAN SOLDIERS • FPS STRIKE</div>
     <h1 id="lobby-title">SHOOTING TIMZ</h1>
-    <div class="sub">ONLINE STRIKE EDITION • 3D ARENA COMBAT</div>
+    <div class="sub">REALISTIC 3D SOLDIER MODELS & TACTICAL WEAPONS</div>
 
-    <div class="lbl">1. SELECT PRIMARY WEAPON LOADOUT</div>
-    <div class="row" id="loadout-row">
-      <button type="button" class="chip sel" onclick="setOpt('gun', 0, this)">🎯 M4A1 CARBINE</button>
-      <button type="button" class="chip" onclick="setOpt('gun', 1, this)">🔭 AWP SNIPER</button>
-      <button type="button" class="chip" onclick="setOpt('gun', 2, this)">⚡ MP5 RAPID</button>
+    <div class="lbl">1. PRIMARY WEAPON</div>
+    <div class="row" id="r-gun">
+      <button type="button" class="chip sel" onclick="pick('gun', 0, this)">🎯 M4A1 CARBINE</button>
+      <button type="button" class="chip" onclick="pick('gun', 1, this)">🔭 AWP SNIPER</button>
+      <button type="button" class="chip" onclick="pick('gun', 2, this)">⚡ MP5 RAPID</button>
     </div>
 
-    <div class="lbl">2. SELECT WEAPON FINISH</div>
-    <div class="row" id="finish-row">
-      <button type="button" class="chip sel" onclick="setOpt('skin', 'tactical', this)">⚫ SPEC-OPS</button>
-      <button type="button" class="chip" onclick="setOpt('skin', 'crimson', this)">🔴 CRIMSON</button>
-      <button type="button" class="chip" onclick="setOpt('skin', 'azure', this)">🔵 COBALT</button>
-      <button type="button" class="chip" onclick="setOpt('skin', 'gold', this)">🟡 GOLD ELITE</button>
+    <div class="lbl">2. WEAPON FINISH</div>
+    <div class="row" id="r-skin">
+      <button type="button" class="chip sel" onclick="pick('skin', 'spec', this)">⚫ SPEC-OPS</button>
+      <button type="button" class="chip" onclick="pick('skin', 'red', this)">🔴 CRIMSON</button>
+      <button type="button" class="chip" onclick="pick('skin', 'blue', this)">🔵 COBALT</button>
+      <button type="button" class="chip" onclick="pick('skin', 'gold', this)">🟡 GOLD ELITE</button>
     </div>
 
-    <div class="lbl">3. SELECT BOT DIFFICULTY</div>
-    <div class="row" id="diff-row">
-      <button type="button" class="chip" onclick="setOpt('diff', 'cadet', this)">CADET</button>
-      <button type="button" class="chip sel" onclick="setOpt('diff', 'veteran', this)">VETERAN</button>
-      <button type="button" class="chip" onclick="setOpt('diff', 'elite', this)">ELITE</button>
+    <div class="lbl">3. DIFFICULTY</div>
+    <div class="row" id="r-diff">
+      <button type="button" class="chip" onclick="pick('diff', 'cadet', this)">CADET</button>
+      <button type="button" class="chip sel" onclick="pick('diff', 'vet', this)">VETERAN</button>
+      <button type="button" class="chip" onclick="pick('diff', 'elite', this)">ELITE</button>
     </div>
 
-    <button type="button" id="play-btn" onclick="startMatch()">ENTER STRIKE ARENA</button>
+    <button type="button" id="go-btn" onclick="startMatch()">ENTER STRIKE ARENA</button>
     <div class="help">
-      <b>PC:</b> Click screen to lock mouse aim • WASD Move • Left-Click Fire • Right-Click Scope • R Reload • 1/2/3 Weapons<br>
-      <b>Touch/Trackpad:</b> Drag anywhere to aim + use buttons
+      <b>PC:</b> Click screen to lock mouse • WASD Move • Left-Click Fire • Right-Click Scope • R Reload • 1/2/3 Weapons<br>
+      <b>Touch/Laptop:</b> Drag anywhere to aim + use buttons
     </div>
   </div>
 </div>
 
 <script>
-  const canvas = document.getElementById('fps-canvas');
+  const canvas = document.getElementById('view');
   const ctx = canvas.getContext('2d');
   const radarCtx = document.getElementById('radar').getContext('2d');
 
@@ -239,55 +202,49 @@
   window.addEventListener('resize', resize);
   resize();
 
-  // --- SOUND SYNTHESIZER (NO EXTERNAL AUDIO FILES NEEDED) ---
-  let audioCtx = null;
-  function playTone(freq, endFreq, dur, type = 'sawtooth', vol = 0.12) {
+  // --- WEB AUDIO SYNTHESIZER ---
+  let actx = null;
+  function sfx(f1, f2, dur, type = 'sawtooth', vol = 0.12) {
     try {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(endFreq, audioCtx.currentTime + dur);
-      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + dur);
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = actx.createOscillator();
+      const g = actx.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(f1, actx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(f2, actx.currentTime + dur);
+      g.gain.setValueAtTime(vol, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(); o.stop(actx.currentTime + dur);
     } catch (e) {}
   }
 
-  // --- LOADOUT & SETTINGS ---
-  let startGun = 0;
-  let gunFinish = 'tactical';
-  let difficulty = 'veteran';
-
-  function setOpt(type, val, btn) {
-    const id = type === 'gun' ? 'loadout-row' : (type === 'skin' ? 'finish-row' : 'diff-row');
-    document.querySelectorAll('#' + id + ' .chip').forEach(c => c.classList.remove('sel'));
+  // --- OPTIONS ---
+  let optGun = 0, optSkin = 'spec', optDiff = 'vet';
+  function pick(k, v, btn) {
+    const id = k === 'gun' ? 'r-gun' : (k === 'skin' ? 'r-skin' : 'r-diff');
+    document.querySelectorAll('#' + id + ' .chip').forEach(b => b.classList.remove('sel'));
     btn.classList.add('sel');
-    if (type === 'gun') startGun = val;
-    if (type === 'skin') gunFinish = val;
-    if (type === 'diff') difficulty = val;
+    if (k === 'gun') optGun = v;
+    if (k === 'skin') optSkin = v;
+    if (k === 'diff') optDiff = v;
   }
 
-  const FINISH_COLORS = {
-    tactical: { main: '#1e293b', trim: '#475569', glow: '#38bdf8' },
-    crimson:  { main: '#991b1b', trim: '#ef4444', glow: '#fbbf24' },
-    azure:    { main: '#075985', trim: '#0284c7', glow: '#7dd3fc' },
-    gold:     { main: '#92400e', trim: '#f59e0b', glow: '#fef08a' }
+  const SKINS = {
+    spec: { body: [42, 50, 65], accent: [71, 85, 105], glow: '#38bdf8' },
+    red:  { body: [153, 27, 27], accent: [239, 68, 68], glow: '#fbbf24' },
+    blue: { body: [7, 89, 133], accent: [14, 165, 233], glow: '#7dd3fc' },
+    gold: { body: [146, 64, 14], accent: [245, 158, 11], glow: '#fef08a' }
   };
 
   const WEAPONS = [
-    { name: 'M4A1 STRIKE', dmg: 34, rate: 135, mag: 30, maxMag: 30, reserve: 120, recoil: 14, spread: 0.025 },
-    { name: 'AWP SNIPER',  dmg: 110, rate: 850, mag: 5, maxMag: 5, reserve: 25, recoil: 34, spread: 0.004 },
-    { name: 'MP5 RAPID',   dmg: 22, rate: 85,  mag: 35, maxMag: 35, reserve: 140, recoil: 9, spread: 0.04 }
+    { name: 'M4A1 STRIKE', dmg: 35, rate: 135, mag: 30, max: 30, res: 120, kick: 14 },
+    { name: 'AWP SNIPER',  dmg: 110, rate: 850, mag: 5, max: 5, res: 25, kick: 32 },
+    { name: 'MP5 RAPID',   dmg: 22, rate: 85,  mag: 35, max: 35, res: 140, kick: 9 }
   ];
 
   // --- TACTICAL ARENA MAP (24x24) ---
-  // 1: Concrete Wall, 2: Industrial Brick, 3: Blue Tech Container, 4: Caution Crate
-  const MAP_SIZE = 24;
+  const MAP_N = 24;
   const MAP = [
     [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
     [1,0,0,0,0,0,2,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,1],
@@ -315,77 +272,333 @@
     [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
   ];
 
-  // --- PLAYER & GAME STATE ---
-  let active = false;
-  let hp = 100, armor = 100, strikes = 0, wave = 1;
+  // --- TRUE 3D POLYHEDRON MESH ENGINE (SHADED 3D FACES) ---
+  // Creates a 3D box mesh with top/bottom/front/back/left/right faces & directional lighting
+  function makeBoxFaces(cx, cy, cz, sx, sy, sz, rgb, rotY = 0, rotX = 0) {
+    const hx = sx * 0.5, hy = sy * 0.5, hz = sz * 0.5;
+    const rawVerts = [
+      [-hx, -hy, -hz], [hx, -hy, -hz], [hx, hy, -hz], [-hx, hy, -hz],
+      [-hx, -hy,  hz], [hx, -hy,  hz], [hx, hy,  hz], [-hx, hy,  hz]
+    ];
+
+    const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+    const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+
+    const verts = rawVerts.map(([x, y, z]) => {
+      // Rotate X
+      const y1 = y * cosX - z * sinX;
+      const z1 = y * sinX + z * cosX;
+      // Rotate Y
+      const x2 = x * cosY + z1 * sinY;
+      const z2 = -x * sinY + z1 * cosY;
+      return [x2 + cx, y1 + cy, z2 + cz];
+    });
+
+    // 6 Quad Faces with directional light shade multipliers
+    return [
+      { idx: [4, 5, 6, 7], shade: 1.00, rgb }, // Front
+      { idx: [1, 0, 3, 2], shade: 0.65, rgb }, // Back
+      { idx: [5, 1, 2, 6], shade: 0.85, rgb }, // Right
+      { idx: [0, 4, 7, 3], shade: 0.78, rgb }, // Left
+      { idx: [7, 6, 2, 3], shade: 1.12, rgb }, // Top
+      { idx: [0, 1, 5, 4], shade: 0.50, rgb }  // Bottom
+    ].map(f => ({
+      pts: f.idx.map(i => verts[i]),
+      color: `rgb(${Math.min(255, Math.round(f.rgb[0] * f.shade))},${Math.min(255, Math.round(f.rgb[1] * f.shade))},${Math.min(255, Math.round(f.rgb[2] * f.shade))})`
+    }));
+  }
+
+  // --- REAL 3D HUMAN SOLDIER MODEL (ANATOMICAL MULTI-PART 3D MESH) ---
+  function renderReal3DSoldier(en, camX, camZ, camAngle, fov, screenW, screenH) {
+    const dx = en.x - camX;
+    const dz = en.y - camZ;
+    const dist = Math.hypot(dx, dz);
+    if (dist < 0.4) return;
+
+    // Facing angle toward player
+    const facing = Math.atan2(dx, dz) + Math.PI;
+    const walkSwing = Math.sin(en.walk) * 0.48;
+
+    const skin = en.hit > 0 ? [255, 255, 255] : [224, 172, 130];
+    const suit = en.hit > 0 ? [255, 255, 255] : en.uniform.suit;
+    const vest = en.hit > 0 ? [255, 255, 255] : en.uniform.vest;
+    const pants = en.hit > 0 ? [255, 255, 255] : en.uniform.pants;
+    const boot = [24, 28, 36];
+    const helmet = en.uniform.helmet;
+    const gunCol = [28, 34, 44];
+
+    // Build all 3D anatomical parts in soldier local space (height 0.0 to 1.82m)
+    const localParts = [
+      // Boots (Left & Right)
+      ...makeBoxFaces(-0.11, 0.07, 0.03 + Math.sin(en.walk) * 0.14, 0.12, 0.14, 0.24, boot),
+      ...makeBoxFaces( 0.11, 0.07, 0.03 - Math.sin(en.walk) * 0.14, 0.12, 0.14, 0.24, boot),
+      // Lower Legs (Shins / Knees)
+      ...makeBoxFaces(-0.11, 0.32, Math.sin(en.walk) * 0.08, 0.13, 0.38, 0.14, pants, 0, walkSwing * 0.5),
+      ...makeBoxFaces( 0.11, 0.32, -Math.sin(en.walk) * 0.08, 0.13, 0.38, 0.14, pants, 0, -walkSwing * 0.5),
+      // Upper Legs (Thighs)
+      ...makeBoxFaces(-0.11, 0.68, 0, 0.15, 0.38, 0.16, pants, 0, -walkSwing * 0.4),
+      ...makeBoxFaces( 0.11, 0.68, 0, 0.15, 0.38, 0.16, pants, 0, walkSwing * 0.4),
+      // Pelvis / Tactical Belt
+      ...makeBoxFaces(0, 0.92, 0, 0.36, 0.16, 0.22, [35, 42, 54]),
+      // Torso & Chest
+      ...makeBoxFaces(0, 1.22, 0, 0.40, 0.46, 0.24, suit),
+      // Tactical Kevlar Vest & Pouches
+      ...makeBoxFaces(0, 1.24, 0.02, 0.43, 0.38, 0.27, vest),
+      ...makeBoxFaces(-0.10, 1.14, 0.16, 0.11, 0.14, 0.05, [60, 70, 85]),
+      ...makeBoxFaces( 0.10, 1.14, 0.16, 0.11, 0.14, 0.05, [60, 70, 85]),
+      // Shoulders
+      ...makeBoxFaces(-0.26, 1.38, 0, 0.14, 0.15, 0.16, suit),
+      ...makeBoxFaces( 0.26, 1.38, 0, 0.14, 0.15, 0.16, suit),
+      // Upper Arms
+      ...makeBoxFaces(-0.27, 1.22, 0.05, 0.11, 0.26, 0.12, suit, 0, -0.35),
+      ...makeBoxFaces( 0.27, 1.22, 0.05, 0.11, 0.26, 0.12, suit, 0, -0.35),
+      // Forearms & Gloved Hands Holding Rifle
+      ...makeBoxFaces(-0.16, 1.12, 0.22, 0.10, 0.10, 0.28, skin, 0.35, 0),
+      ...makeBoxFaces( 0.18, 1.12, 0.20, 0.10, 0.10, 0.26, skin, -0.25, 0),
+      // 3D Assault Rifle (Stock, Receiver, Magazine, Barrel, Scope)
+      ...makeBoxFaces(0.04, 1.14, 0.26, 0.06, 0.11, 0.68, gunCol),
+      ...makeBoxFaces(0.04, 1.04, 0.24, 0.05, 0.16, 0.09, [20, 24, 30], 0, 0.25),
+      ...makeBoxFaces(0.04, 1.16, 0.66, 0.03, 0.03, 0.24, [15, 18, 22]),
+      ...makeBoxFaces(0.04, 1.22, 0.24, 0.05, 0.05, 0.16, [45, 55, 70]),
+      // Neck
+      ...makeBoxFaces(0, 1.49, 0, 0.11, 0.09, 0.11, skin),
+      // Human Head (Jaw, Face, Nose)
+      ...makeBoxFaces(0, 1.63, 0.01, 0.20, 0.23, 0.21, skin),
+      ...makeBoxFaces(0, 1.62, 0.12, 0.04, 0.06, 0.04, [210, 155, 112]), // Nose
+      // Eyes & Eyebrows
+      ...makeBoxFaces(-0.05, 1.65, 0.116, 0.035, 0.022, 0.01, [30, 35, 45]),
+      ...makeBoxFaces( 0.05, 1.65, 0.116, 0.035, 0.022, 0.01, [30, 35, 45]),
+      // Tactical Combat Helmet & Goggles
+      ...makeBoxFaces(0, 1.73, -0.01, 0.23, 0.13, 0.24, helmet),
+      ...makeBoxFaces(0, 1.69, 0.115, 0.19, 0.05, 0.03, [56, 189, 248])
+    ];
+
+    const cosF = Math.cos(facing), sinF = Math.sin(facing);
+    const cosC = Math.cos(-camAngle), sinC = Math.sin(-camAngle);
+
+    // Transform local 3D vertices to Camera Space & Project
+    const projectedQuads = [];
+    for (const face of localParts) {
+      let avgZ = 0;
+      const pts2d = [];
+      let behind = false;
+
+      for (const [lx, ly, lz] of face.pts) {
+        // Rotate by soldier facing angle
+        const wx = en.x + (lx * cosF + lz * sinF);
+        const wy = ly - 0.92; // Eye level offset (camera is at y = 0.92m)
+        const wz = en.y + (-lx * sinF + lz * cosF);
+
+        // Relative to camera
+        const rx = wx - camX;
+        const rz = wz - camZ;
+
+        // Rotate into camera view (camAngle: 0 = +X, PI/2 = +Y)
+        const camForward = rx * Math.cos(camAngle) + rz * Math.sin(camAngle);
+        const camRight   = -rx * Math.sin(camAngle) + rz * Math.cos(camAngle);
+
+        if (camForward <= 0.25) { behind = true; break; }
+        avgZ += camForward;
+
+        const scale = (screenW * 0.5) / (camForward * Math.tan(fov * 0.5));
+        pts2d.push([
+          screenW * 0.5 + camRight * scale,
+          screenH * 0.5 - wy * scale
+        ]);
+      }
+
+      if (!behind) {
+        projectedQuads.push({ avgZ: avgZ * 0.25, pts2d, color: face.color });
+      }
+    }
+
+    // Painter's Sort back-to-front per 3D face
+    projectedQuads.sort((a, b) => b.avgZ - a.avgZ);
+
+    for (const q of projectedQuads) {
+      ctx.fillStyle = q.color;
+      ctx.beginPath();
+      ctx.moveTo(q.pts2d[0][0], q.pts2d[0][1]);
+      ctx.lineTo(q.pts2d[1][0], q.pts2d[1][1]);
+      ctx.lineTo(q.pts2d[2][0], q.pts2d[2][1]);
+      ctx.lineTo(q.pts2d[3][0], q.pts2d[3][1]);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Overhead Health Bar
+    if (en.hp < en.maxHp) {
+      const camForward = dx * Math.cos(camAngle) + dz * Math.sin(camAngle);
+      const camRight   = -dx * Math.sin(camAngle) + dz * Math.cos(camAngle);
+      if (camForward > 0.4) {
+        const scale = (screenW * 0.5) / (camForward * Math.tan(fov * 0.5));
+        const sx = screenW * 0.5 + camRight * scale;
+        const sy = screenH * 0.5 - (1.02) * scale;
+        const bw = Math.max(24, 0.55 * scale);
+        ctx.fillStyle = 'rgba(0,0,0,0.75)';
+        ctx.fillRect(sx - bw * 0.5, sy, bw, 5);
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(sx - bw * 0.5, sy, bw * Math.max(0, en.hp / en.maxHp), 5);
+      }
+    }
+  }
+
+  // --- REAL 3D FIRST-PERSON RIFLE & HANDS RENDERER ---
+  function renderTrue3DFirstPersonGun(w, h, kick, bob, ads, reloadProg, muzzle) {
+    if (ads && curWep === 1) return;
+
+    const sk = SKINS[optSkin] || SKINS.spec;
+    const skinTone = [218, 165, 122];
+    const sleeve = [36, 46, 62];
+    const glove = [22, 26, 34];
+    const darkMetal = [20, 25, 34];
+
+    const bobX = Math.cos(bob) * (ads ? 0.003 : 0.015);
+    const bobY = Math.abs(Math.sin(bob)) * (ads ? 0.003 : 0.014) + kick * 0.002 + reloadProg * 0.14;
+
+    const ox = ads ? 0.0 : 0.22 + bobX;
+    const oy = ads ? -0.17 - bobY : -0.22 - bobY;
+    const oz = 0.45 - kick * 0.003;
+
+    const parts = [
+      // Receiver Body
+      ...makeBoxFaces(ox, oy, oz + 0.18, 0.068, 0.095, 0.46, sk.body),
+      // Upper Picatinny Rail
+      ...makeBoxFaces(ox, oy + 0.055, oz + 0.18, 0.046, 0.018, 0.44, darkMetal),
+      // Metallic Accent Side Plate
+      ...makeBoxFaces(ox - 0.036, oy + 0.005, oz + 0.18, 0.006, 0.055, 0.34, sk.accent),
+      // Ventilated Handguard & Barrel
+      ...makeBoxFaces(ox, oy + 0.01, oz + 0.52, 0.054, 0.068, 0.28, darkMetal),
+      ...makeBoxFaces(ox, oy + 0.015, oz + 0.74, 0.022, 0.022, 0.22, [45, 55, 72]),
+      // Angled Magazine
+      ...makeBoxFaces(ox, oy - 0.11, oz + 0.22, 0.044, 0.16, 0.085, darkMetal, 0, 0.22),
+      // Holographic Red-Dot Sight
+      ...makeBoxFaces(ox, oy + 0.088, oz + 0.14, 0.052, 0.046, 0.11, darkMetal),
+      // Right Arm, Sleeve & Gloved Trigger Hand
+      ...makeBoxFaces(ox + 0.07, oy - 0.14, oz - 0.06, 0.095, 0.10, 0.34, sleeve, -0.25, -0.3),
+      ...makeBoxFaces(ox + 0.01, oy - 0.08, oz + 0.08, 0.065, 0.085, 0.11, glove),
+      // Left Support Arm & Hand Under Barrel
+      ...makeBoxFaces(ox - 0.11, oy - 0.11, oz + 0.18, 0.09, 0.09, 0.36, sleeve, 0.42, -0.2),
+      ...makeBoxFaces(ox - 0.01, oy - 0.045, oz + 0.42, 0.068, 0.065, 0.11, glove)
+    ];
+
+    const fov = 1.05;
+    const quads = [];
+    for (const f of parts) {
+      let avgZ = 0;
+      const pts2d = [];
+      for (const [vx, vy, vz] of f.pts) {
+        if (vz <= 0.05) continue;
+        avgZ += vz;
+        const sc = (w * 0.5) / (vz * Math.tan(fov * 0.5));
+        pts2d.push([w * 0.5 + vx * sc, h * 0.5 - vy * sc]);
+      }
+      if (pts2d.length === 4) quads.push({ avgZ: avgZ * 0.25, pts2d, color: f.color });
+    }
+
+    quads.sort((a, b) => b.avgZ - a.avgZ);
+    for (const q of quads) {
+      ctx.fillStyle = q.color;
+      ctx.beginPath();
+      ctx.moveTo(q.pts2d[0][0], q.pts2d[0][1]);
+      ctx.lineTo(q.pts2d[1][0], q.pts2d[1][1]);
+      ctx.lineTo(q.pts2d[2][0], q.pts2d[2][1]);
+      ctx.lineTo(q.pts2d[3][0], q.pts2d[3][1]);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Glowing Red-Dot Reticle & Muzzle Flash
+    const scSight = (w * 0.5) / ((oz + 0.14) * Math.tan(fov * 0.5));
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath();
+    ctx.arc(w * 0.5 + ox * scSight, h * 0.5 - (oy + 0.09) * scSight, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (muzzle > 0.05) {
+      const scMuz = (w * 0.5) / ((oz + 0.86) * Math.tan(fov * 0.5));
+      const mx = w * 0.5 + ox * scMuz;
+      const my = h * 0.5 - (oy + 0.015) * scMuz;
+      ctx.fillStyle = `rgba(251, 191, 36, ${muzzle})`;
+      ctx.beginPath();
+      ctx.arc(mx, my, 28 * muzzle, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = `rgba(255, 255, 255, ${muzzle})`;
+      ctx.beginPath();
+      ctx.arc(mx, my, 12 * muzzle, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // --- GAME STATE ---
+  let active = false, hp = 100, armor = 100, strikes = 0, wave = 1;
   let curWep = 0, firing = false, ads = false, lastShot = 0;
   let gunKick = 0, muzzleAlpha = 0, bobTime = 0, reloadAnim = 0;
 
   const player = { x: 11.5, y: 11.5, angle: 0 };
   let enemies = [];
-  let tracers = [];
 
-  function switchWeapon(idx) {
+  function switchWep(idx) {
     curWep = idx;
     ads = false;
-    document.getElementById('scope-overlay').style.display = 'none';
-    document.querySelectorAll('.w-slot').forEach((el, i) => el.classList.toggle('active', i === idx));
+    document.getElementById('scope').style.display = 'none';
+    document.querySelectorAll('.slot').forEach((el, i) => el.classList.toggle('active', i === idx));
     updateHUD();
   }
 
   function toggleADS() {
     ads = !ads;
-    document.getElementById('scope-overlay').style.display = (ads && curWep === 1) ? 'block' : 'none';
+    document.getElementById('scope').style.display = (ads && curWep === 1) ? 'block' : 'none';
   }
 
   function reloadGun() {
     const w = WEAPONS[curWep];
-    const need = w.maxMag - w.mag;
-    if (need > 0 && w.reserve > 0 && reloadAnim <= 0) {
+    const need = w.max - w.mag;
+    if (need > 0 && w.res > 0 && reloadAnim <= 0) {
       reloadAnim = 1.0;
-      playTone(320, 520, 0.18, 'triangle', 0.1);
+      sfx(320, 520, 0.18, 'triangle', 0.1);
       setTimeout(() => {
-        const take = Math.min(need, w.reserve);
+        const take = Math.min(need, w.res);
         w.mag += take;
-        w.reserve -= take;
+        w.res -= take;
         updateHUD();
       }, 450);
     }
   }
 
-  function addKillFeed(text) {
-    const feed = document.getElementById('killfeed');
-    const div = document.createElement('div');
-    div.className = 'kf-msg';
-    div.innerText = text;
-    feed.prepend(div);
-    setTimeout(() => div.remove(), 3200);
+  function addFeed(txt) {
+    const f = document.getElementById('feed');
+    const d = document.createElement('div');
+    d.className = 'feed-item';
+    d.innerText = txt;
+    f.prepend(d);
+    setTimeout(() => d.remove(), 3000);
   }
 
-  function spawnWave(waveNum) {
+  function spawnWave(n) {
     enemies = [];
-    const count = 8 + waveNum * 2;
-    const baseHp = difficulty === 'cadet' ? 75 : (difficulty === 'veteran' ? 100 : 135);
-    const outfits = [
-      { suit: '#dc2626', vest: '#1e293b', visor: '#fbbf24' },
-      { suit: '#ea580c', vest: '#0f172a', visor: '#38bdf8' },
-      { suit: '#7c3aed', vest: '#1e1b4b', visor: '#f43f5e' }
+    const count = 8 + n * 2;
+    const baseHp = optDiff === 'cadet' ? 75 : (optDiff === 'vet' ? 105 : 140);
+    const uniforms = [
+      { suit: [130, 42, 42], vest: [34, 40, 50], pants: [48, 52, 60], helmet: [42, 48, 58] },
+      { suit: [58, 82, 56],  vest: [38, 44, 38], pants: [46, 54, 44], helmet: [44, 58, 42] },
+      { suit: [52, 72, 108], vest: [28, 36, 52], pants: [36, 44, 58], helmet: [32, 42, 60] }
     ];
 
     let placed = 0;
     while (placed < count) {
-      const gx = 2 + Math.floor(Math.random() * (MAP_SIZE - 4));
-      const gy = 2 + Math.floor(Math.random() * (MAP_SIZE - 4));
+      const gx = 2 + Math.floor(Math.random() * (MAP_N - 4));
+      const gy = 2 + Math.floor(Math.random() * (MAP_N - 4));
       if (MAP[gy][gx] === 0 && Math.hypot(gx + 0.5 - player.x, gy + 0.5 - player.y) > 5.5) {
         enemies.push({
           x: gx + 0.5,
           y: gy + 0.5,
           hp: baseHp,
           maxHp: baseHp,
-          outfit: outfits[placed % outfits.length],
+          uniform: uniforms[placed % uniforms.length],
           walk: Math.random() * 6,
-          shootCd: 40 + Math.floor(Math.random() * 60),
-          hitFlash: 0
+          cd: 45 + Math.floor(Math.random() * 55),
+          hit: 0
         });
         placed++;
       }
@@ -396,43 +609,40 @@
   function startMatch() {
     player.x = 11.5; player.y = 11.5; player.angle = 0;
     hp = 100; armor = 100; strikes = 0; wave = 1;
-    WEAPONS[0].mag = 30; WEAPONS[0].reserve = 120;
-    WEAPONS[1].mag = 5;  WEAPONS[1].reserve = 25;
-    WEAPONS[2].mag = 35; WEAPONS[2].reserve = 140;
-    switchWeapon(startGun);
+    WEAPONS[0].mag = 30; WEAPONS[0].res = 120;
+    WEAPONS[1].mag = 5;  WEAPONS[1].res = 25;
+    WEAPONS[2].mag = 35; WEAPONS[2].res = 140;
+    switchWep(optGun);
     spawnWave(1);
     document.getElementById('lobby').style.display = 'none';
     active = true;
-    try {
-      if (canvas.requestPointerLock) canvas.requestPointerLock();
-    } catch (e) {}
+    try { if (canvas.requestPointerLock) canvas.requestPointerLock(); } catch (e) {}
   }
 
-  function gameOver() {
+  function endMatch() {
     active = false;
     ads = false;
-    document.getElementById('scope-overlay').style.display = 'none';
+    document.getElementById('scope').style.display = 'none';
     try { if (document.exitPointerLock) document.exitPointerLock(); } catch (e) {}
     document.getElementById('lobby-title').innerText = `STRIKES: ${strikes} // WAVE ${wave}`;
-    document.getElementById('play-btn').innerText = 'DEPLOY AGAIN';
+    document.getElementById('go-btn').innerText = 'DEPLOY AGAIN';
     document.getElementById('lobby').style.display = 'flex';
   }
 
   function updateHUD() {
     document.getElementById('hp-txt').innerText = Math.max(0, Math.round(hp));
-    document.getElementById('hp-fill').style.width = `${Math.max(0, hp)}%`;
-    document.getElementById('armor-txt').innerText = Math.max(0, Math.round(armor));
-    document.getElementById('armor-fill').style.width = `${Math.max(0, armor)}%`;
-    document.getElementById('alive-num').innerText = enemies.length;
-    document.getElementById('score-num').innerText = strikes;
-    document.getElementById('wave-num').innerText = wave;
+    document.getElementById('hp-bar').style.width = `${Math.max(0, hp)}%`;
+    document.getElementById('arm-txt').innerText = Math.max(0, Math.round(armor));
+    document.getElementById('arm-bar').style.width = `${Math.max(0, armor)}%`;
+    document.getElementById('alive-el').innerText = enemies.length;
+    document.getElementById('score-el').innerText = strikes;
+    document.getElementById('wave-el').innerText = wave;
     const w = WEAPONS[curWep];
-    document.getElementById('w-title').innerText = w.name;
-    document.getElementById('w-ammo').innerHTML = `${w.mag} <span>/ ${w.reserve}</span>`;
+    document.getElementById('w-name').innerText = w.name;
+    document.getElementById('w-mag').innerHTML = `${w.mag} <span>/ ${w.res}</span>`;
   }
 
-  // --- RAYCAST VISIBILITY CHECK ---
-  function hasLineOfSight(x1, y1, x2, y2) {
+  function hasLOS(x1, y1, x2, y2) {
     const dist = Math.hypot(x2 - x1, y2 - y1);
     const steps = Math.ceil(dist * 4);
     for (let i = 1; i < steps; i++) {
@@ -444,7 +654,7 @@
     return true;
   }
 
-  function shootWeapon() {
+  function fireGun() {
     const now = Date.now();
     const w = WEAPONS[curWep];
     if (reloadAnim > 0 || now - lastShot < w.rate) return;
@@ -452,15 +662,12 @@
 
     lastShot = now;
     w.mag--;
-    gunKick = w.recoil;
+    gunKick = w.kick;
     muzzleAlpha = 1.0;
-    playTone(curWep === 1 ? 180 : 420, 65, 0.11, 'sawtooth', 0.14);
+    sfx(curWep === 1 ? 180 : 420, 65, 0.11, 'sawtooth', 0.14);
     updateHUD();
 
-    // Check Hit Against Visible Enemies Near Center Crosshair
-    let bestTarget = null;
-    let bestDist = 999;
-
+    let target = null, bestDist = 999;
     enemies.forEach(en => {
       const dx = en.x - player.x;
       const dy = en.y - player.y;
@@ -469,44 +676,44 @@
       while (diff > Math.PI) diff -= Math.PI * 2;
       while (diff < -Math.PI) diff += Math.PI * 2;
 
-      const hitWindow = (ads ? 0.045 : 0.075) + (0.28 / Math.max(1.2, dist));
-      if (Math.abs(diff) < hitWindow && dist < bestDist && hasLineOfSight(player.x, player.y, en.x, en.y)) {
+      const win = (ads ? 0.045 : 0.075) + (0.28 / Math.max(1.2, dist));
+      if (Math.abs(diff) < win && dist < bestDist && hasLOS(player.x, player.y, en.x, en.y)) {
         bestDist = dist;
-        bestTarget = en;
+        target = en;
       }
     });
 
-    if (bestTarget) {
-      bestTarget.hp -= w.dmg;
-      bestTarget.hitFlash = 6;
-      const hm = document.getElementById('hitmarker');
+    if (target) {
+      target.hp -= w.dmg;
+      target.hit = 6;
+      const hm = document.getElementById('hitmark');
       hm.style.opacity = '1';
-      setTimeout(() => hm.style.opacity = '0', 110);
-      playTone(880, 1200, 0.06, 'sine', 0.12);
+      setTimeout(() => hm.style.opacity = '0', 100);
+      sfx(880, 1200, 0.06, 'sine', 0.12);
 
-      if (bestTarget.hp <= 0) {
-        enemies = enemies.filter(e => e !== bestTarget);
+      if (target.hp <= 0) {
+        enemies = enemies.filter(e => e !== target);
         strikes++;
         armor = Math.min(100, armor + 15);
-        addKillFeed(`YOU ➔ [${w.name}] ➔ STRIKE`);
+        addFeed(`YOU ➔ [${w.name}] ➔ STRIKE`);
         updateHUD();
         if (enemies.length === 0) {
           wave++;
           hp = Math.min(100, hp + 35);
-          addKillFeed(`WAVE ${wave} INCOMING!`);
+          addFeed(`WAVE ${wave} INCOMING!`);
           spawnWave(wave);
         }
       }
     }
   }
 
-  // --- INPUT CONTROLS ---
+  // --- CONTROLS ---
   const keys = {};
   window.addEventListener('keydown', e => {
     keys[e.code] = true;
-    if (e.code === 'Digit1') switchWeapon(0);
-    if (e.code === 'Digit2') switchWeapon(1);
-    if (e.code === 'Digit3') switchWeapon(2);
+    if (e.code === 'Digit1') switchWep(0);
+    if (e.code === 'Digit2') switchWep(1);
+    if (e.code === 'Digit3') switchWep(2);
     if (e.code === 'KeyR') reloadGun();
   });
   window.addEventListener('keyup', e => keys[e.code] = false);
@@ -515,14 +722,8 @@
   canvas.addEventListener('mousedown', e => {
     if (!active) return;
     if (e.button === 0) {
-      firing = true;
-      dragAim = true;
-      prevX = e.clientX;
-      try {
-        if (canvas.requestPointerLock && document.pointerLockElement !== canvas) {
-          canvas.requestPointerLock();
-        }
-      } catch (err) {}
+      firing = true; dragAim = true; prevX = e.clientX;
+      try { if (canvas.requestPointerLock && document.pointerLockElement !== canvas) canvas.requestPointerLock(); } catch (err) {}
     } else if (e.button === 2) {
       toggleADS();
     }
@@ -536,355 +737,184 @@
       prevX = e.clientX;
     }
   });
-  window.addEventListener('mouseup', e => {
-    if (e.button === 0) { firing = false; dragAim = false; }
-  });
+  window.addEventListener('mouseup', e => { if (e.button === 0) { firing = false; dragAim = false; } });
   window.addEventListener('contextmenu', e => e.preventDefault());
 
-  // Touch drag look
-  canvas.addEventListener('touchstart', e => {
-    if (!active) return;
-    prevX = e.touches[0].clientX;
-  }, { passive: true });
+  canvas.addEventListener('touchstart', e => { if (active) prevX = e.touches[0].clientX; }, { passive: true });
   canvas.addEventListener('touchmove', e => {
     if (!active) return;
-    const cx = e.touches[0].clientX;
-    player.angle += (cx - prevX) * 0.006;
-    prevX = cx;
+    player.angle += (e.touches[0].clientX - prevX) * 0.006;
+    prevX = e.touches[0].clientX;
   }, { passive: true });
 
-  // --- FIRST-PERSON TACTICAL WEAPON & HANDS RENDERER ---
-  function drawFirstPersonWeapon(w, h) {
-    const fin = FINISH_COLORS[gunFinish] || FINISH_COLORS.tactical;
-    const bobX = Math.cos(bobTime) * (ads ? 2 : 9);
-    const bobY = Math.abs(Math.sin(bobTime)) * (ads ? 2 : 8) + gunKick + (reloadAnim * 70);
+  // --- MAIN RENDER LOOP ---
+  function loop() {
+    requestAnimationFrame(loop);
 
-    const baseX = ads ? w * 0.5 : w * 0.68 + bobX;
-    const baseY = ads ? h * 0.72 + bobY : h * 0.76 + bobY;
-
-    if (ads && curWep === 1) return; // Sniper scope hides gun model
-
-    ctx.save();
-    ctx.translate(baseX, baseY);
-
-    // Left Tactical Gloved Hand Supporting Barrel
-    if (!ads) {
-      ctx.fillStyle = '#1e293b';
-      ctx.beginPath();
-      ctx.roundRect(-135, 35, 68, 95, 18);
-      ctx.fill();
-      ctx.fillStyle = '#0f172a';
-      ctx.beginPath();
-      ctx.arc(-100, 32, 26, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Gun Barrel & Suppressor
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(-26, -110, 18, 95);
-    ctx.fillStyle = '#334155';
-    ctx.fillRect(-22, -135, 10, 28);
-
-    // Main Receiver Body
-    ctx.fillStyle = fin.main;
-    ctx.beginPath();
-    ctx.roundRect(-36, -32, 54, 130, 10);
-    ctx.fill();
-
-    // Metallic Accent Trim
-    ctx.fillStyle = fin.trim;
-    ctx.fillRect(-30, -24, 12, 105);
-
-    // Glowing Energy / Holographic Strip
-    ctx.fillStyle = fin.glow;
-    ctx.fillRect(-14, -18, 5, 78);
-
-    // Holographic Red-Dot Sight Housing
-    ctx.fillStyle = '#090d16';
-    ctx.fillRect(-32, -48, 44, 24);
-    ctx.strokeStyle = '#475569';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(-32, -48, 44, 24);
-
-    // Red-Dot Reticle Glow
-    ctx.fillStyle = '#ef4444';
-    ctx.beginPath();
-    ctx.arc(-10, -36, 3.5, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Right Gloved Trigger Hand
-    ctx.fillStyle = '#1e293b';
-    ctx.beginPath();
-    ctx.roundRect(-12, 48, 62, 110, 18);
-    ctx.fill();
-    ctx.fillStyle = '#0f172a';
-    ctx.beginPath();
-    ctx.roundRect(-24, 38, 46, 36, 12);
-    ctx.fill();
-
-    // Muzzle Flash
-    if (muzzleAlpha > 0.05) {
-      ctx.fillStyle = `rgba(251, 191, 36, ${muzzleAlpha})`;
-      ctx.beginPath();
-      ctx.arc(-17, -142, 34 * muzzleAlpha, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = `rgba(255, 255, 255, ${muzzleAlpha})`;
-      ctx.beginPath();
-      ctx.arc(-17, -142, 16 * muzzleAlpha, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    ctx.restore();
-  }
-
-  // --- MAIN GAME & 3D RAYCAST ENGINE LOOP ---
-  function frame() {
-    requestAnimationFrame(frame);
-
-    const w = canvas.width;
-    const h = canvas.height;
+    const w = canvas.width, h = canvas.height;
 
     if (active) {
-      // Smooth Movement with Wall Collision
       const speed = 0.068;
-      let moveX = 0, moveY = 0;
-      const fwdX = Math.cos(player.angle);
-      const fwdY = Math.sin(player.angle);
-      const rightX = -fwdY;
-      const rightY = fwdX;
+      let mx = 0, my = 0;
+      const fx = Math.cos(player.angle), fy = Math.sin(player.angle);
+      const rx = -fy, ry = fx;
 
-      if (keys['KeyW'] || keys['ArrowUp'])    { moveX += fwdX; moveY += fwdY; }
-      if (keys['KeyS'] || keys['ArrowDown'])  { moveX -= fwdX; moveY -= fwdY; }
-      if (keys['KeyD'] || keys['ArrowRight']) { moveX += rightX; moveY += rightY; }
-      if (keys['KeyA'] || keys['ArrowLeft'])  { moveX -= rightX; moveY -= rightY; }
-
+      if (keys['KeyW'] || keys['ArrowUp'])    { mx += fx; my += fy; }
+      if (keys['KeyS'] || keys['ArrowDown'])  { mx -= fx; my -= fy; }
+      if (keys['KeyD'] || keys['ArrowRight']) { mx += rx; my += ry; }
+      if (keys['KeyA'] || keys['ArrowLeft'])  { mx -= rx; my -= ry; }
       if (keys['KeyQ']) player.angle -= 0.04;
       if (keys['KeyE']) player.angle += 0.04;
 
-      const len = Math.hypot(moveX, moveY);
+      const len = Math.hypot(mx, my);
       if (len > 0) {
-        const nx = player.x + (moveX / len) * speed;
-        const ny = player.y + (moveY / len) * speed;
-        if (MAP[Math.floor(player.y)][Math.floor(nx + (moveX > 0 ? 0.25 : -0.25))] === 0) player.x = nx;
-        if (MAP[Math.floor(ny + (moveY > 0 ? 0.25 : -0.25))][Math.floor(player.x)] === 0) player.y = ny;
+        const nx = player.x + (mx / len) * speed;
+        const ny = player.y + (my / len) * speed;
+        if (MAP[Math.floor(player.y)][Math.floor(nx + (mx > 0 ? 0.25 : -0.25))] === 0) player.x = nx;
+        if (MAP[Math.floor(ny + (my > 0 ? 0.25 : -0.25))][Math.floor(player.x)] === 0) player.y = ny;
         bobTime += 0.18;
       }
 
-      if (firing) shootWeapon();
+      if (firing) fireGun();
       gunKick *= 0.72;
       muzzleAlpha *= 0.65;
       if (reloadAnim > 0) reloadAnim = Math.max(0, reloadAnim - 0.035);
 
-      // Enemy AI Movement & Combat
-      const botFireDelay = difficulty === 'cadet' ? 110 : (difficulty === 'veteran' ? 75 : 48);
+      const botDelay = optDiff === 'cadet' ? 110 : (optDiff === 'vet' ? 75 : 48);
       enemies.forEach(en => {
-        if (en.hitFlash > 0) en.hitFlash--;
+        if (en.hit > 0) en.hit--;
         const dx = player.x - en.x;
         const dy = player.y - en.y;
         const dist = Math.hypot(dx, dy);
-        const visible = dist < 13 && hasLineOfSight(en.x, en.y, player.x, player.y);
+        const vis = dist < 13 && hasLOS(en.x, en.y, player.x, player.y);
 
-        if (visible && dist > 2.8) {
-          const vx = (dx / dist) * 0.026;
-          const vy = (dy / dist) * 0.026;
+        if (vis && dist > 2.8) {
+          const vx = (dx / dist) * 0.025;
+          const vy = (dy / dist) * 0.025;
           if (MAP[Math.floor(en.y)][Math.floor(en.x + vx * 6)] === 0) en.x += vx;
           if (MAP[Math.floor(en.y + vy * 6)][Math.floor(en.x)] === 0) en.y += vy;
           en.walk += 0.16;
         }
 
-        if (visible) {
-          en.shootCd--;
-          if (en.shootCd <= 0) {
-            en.shootCd = botFireDelay;
-            const dmg = difficulty === 'cadet' ? 6 : (difficulty === 'veteran' ? 10 : 15);
+        if (vis) {
+          en.cd--;
+          if (en.cd <= 0) {
+            en.cd = botDelay;
+            const dmg = optDiff === 'cadet' ? 6 : (optDiff === 'vet' ? 10 : 15);
             if (armor > 0) armor = Math.max(0, armor - dmg);
             else hp -= dmg;
             updateHUD();
-            const flash = document.getElementById('dmg-flash');
-            flash.style.boxShadow = 'inset 0 0 85px rgba(239, 68, 68, 0.75)';
-            setTimeout(() => flash.style.boxShadow = 'inset 0 0 70px rgba(239, 68, 68, 0)', 140);
-            if (hp <= 0) gameOver();
+            const fl = document.getElementById('flash');
+            fl.style.boxShadow = 'inset 0 0 85px rgba(239, 68, 68, 0.75)';
+            setTimeout(() => fl.style.boxShadow = 'inset 0 0 70px rgba(239, 68, 68, 0)', 140);
+            if (hp <= 0) endMatch();
           }
         }
       });
     }
 
-    // --- 3D CEILING / SKY & TACTICAL FLOOR ---
-    const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.5);
-    skyGrad.addColorStop(0, '#0f172a');
-    skyGrad.addColorStop(1, '#1e3a5f');
-    ctx.fillStyle = skyGrad;
+    // Sky & Tactical Ground
+    const sky = ctx.createLinearGradient(0, 0, 0, h * 0.5);
+    sky.addColorStop(0, '#0f172a');
+    sky.addColorStop(1, '#1e3a5f');
+    ctx.fillStyle = sky;
     ctx.fillRect(0, 0, w, h * 0.5);
 
-    const floorGrad = ctx.createLinearGradient(0, h * 0.5, 0, h);
-    floorGrad.addColorStop(0, '#1e293b');
-    floorGrad.addColorStop(1, '#0f172a');
-    ctx.fillStyle = floorGrad;
+    const flr = ctx.createLinearGradient(0, h * 0.5, 0, h);
+    flr.addColorStop(0, '#263244');
+    flr.addColorStop(1, '#111827');
+    ctx.fillStyle = flr;
     ctx.fillRect(0, h * 0.5, w, h * 0.5);
 
-    // --- 3D RAYCAST WALL ENGINE ---
+    // 3D Raycast Arena Architecture
     const fov = ads ? (curWep === 1 ? 0.35 : 0.65) : 1.05;
-    const numRays = Math.min(360, Math.floor(w / 3));
-    const stripW = w / numRays;
-    const zBuffer = new Array(numRays);
+    const rays = Math.min(360, Math.floor(w / 3));
+    const sw = w / rays;
+    const zBuf = new Array(rays);
 
-    const WALL_PALETTE = {
-      1: ['#475569', '#334155'], // Concrete Perimeter
-      2: ['#9a3412', '#7c2d12'], // Brick Structure
-      3: ['#0369a1', '#075985'], // Blue Cargo Container
-      4: ['#b45309', '#92400e']  // Supply Crate
+    const PAL = {
+      1: ['#475569', '#334155'],
+      2: ['#9a3412', '#7c2d12'],
+      3: ['#0369a1', '#075985'],
+      4: ['#b45309', '#92400e']
     };
 
-    for (let i = 0; i < numRays; i++) {
-      const rayAngle = player.angle - fov / 2 + (i / numRays) * fov;
-      const rayDirX = Math.cos(rayAngle);
-      const rayDirY = Math.sin(rayAngle);
-
-      let mapX = Math.floor(player.x);
-      let mapY = Math.floor(player.y);
-
-      const deltaDistX = Math.abs(1 / (rayDirX || 1e-6));
-      const deltaDistY = Math.abs(1 / (rayDirY || 1e-6));
-
-      let stepX, sideDistX;
-      if (rayDirX < 0) { stepX = -1; sideDistX = (player.x - mapX) * deltaDistX; }
-      else { stepX = 1; sideDistX = (mapX + 1.0 - player.x) * deltaDistX; }
-
-      let stepY, sideDistY;
-      if (rayDirY < 0) { stepY = -1; sideDistY = (player.y - mapY) * deltaDistY; }
-      else { stepY = 1; sideDistY = (mapY + 1.0 - player.y) * deltaDistY; }
+    for (let i = 0; i < rays
+; i++) {
+      const ra = player.angle - fov * 0.5 + (i / rays) * fov;
+      const rdx = Math.cos(ra), rdy = Math.sin(ra);
+      let mx = Math.floor(player.x), my = Math.floor(player.y);
+      const ddx = Math.abs(1 / (rdx || 1e-6)), ddy = Math.abs(1 / (rdy || 1e-6));
+      let sx, sdx, sy, sdy;
+      if (rdx < 0) { sx = -1; sdx = (player.x - mx) * ddx; } else { sx = 1; sdx = (mx + 1 - player.x) * ddx; }
+      if (rdy < 0) { sy = -1; sdy = (player.y - my) * ddy; } else { sy = 1; sdy = (my + 1 - player.y) * ddy; }
 
       let hit = 0, side = 0;
       while (hit === 0) {
-        if (sideDistX < sideDistY) { sideDistX += deltaDistX; mapX += stepX; side = 0; }
-        else { sideDistY += deltaDistY; mapY += stepY; side = 1; }
-        if (MAP[mapY] && MAP[mapY][mapX] > 0) hit = MAP[mapY][mapX];
+        if (sdx < sdy) { sdx += ddx; mx += sx; side = 0; } else { sdy += ddy; my += sy; side = 1; }
+        if (MAP[my] && MAP[my][mx] > 0) hit = MAP[my][mx];
       }
 
-      const perpDist = side === 0 ? (sideDistX - deltaDistX) : (sideDistY - deltaDistY);
-      const correctedDist = perpDist * Math.cos(rayAngle - player.angle);
-      zBuffer[i] = correctedDist;
+      const dist = (side === 0 ? (sdx - ddx) : (sdy - ddy)) * Math.cos(ra - player.angle);
+      zBuf[i] = dist;
 
-      const wallH = Math.min(h * 1.6, h / Math.max(0.15, correctedDist));
-      const wallTop = (h - wallH) * 0.5;
+      const wh = Math.min(h * 1.6, h / Math.max(0.15, dist));
+      const wt = (h - wh) * 0.5;
+      ctx.fillStyle = (PAL[hit] || PAL[1])[side];
+      ctx.fillRect(i * sw, wt, sw + 1, wh);
 
-      const pal = WALL_PALETTE[hit] || WALL_PALETTE[1];
-      ctx.fillStyle = pal[side];
-      ctx.fillRect(i * stripW, wallTop, stripW + 1, wallH);
-
-      // Architectural Top Trim & Distance Fog Shading
-      const shade = Math.min(0.72, correctedDist * 0.042);
-      ctx.fillStyle = `rgba(6, 10, 20, ${shade})`;
-      ctx.fillRect(i * stripW, wallTop, stripW + 1, wallH);
-
+      ctx.fillStyle = `rgba(6, 10, 20, ${Math.min(0.72, dist * 0.042)})`;
+      ctx.fillRect(i * sw, wt, sw + 1, wh);
       ctx.fillStyle = 'rgba(255,255,255,0.08)';
-      ctx.fillRect(i * stripW, wallTop, stripW + 1, Math.max(2, wallH * 0.04));
+      ctx.fillRect(i * sw, wt, sw + 1, Math.max(2, wh * 0.035));
     }
 
-    // --- RENDER 3D ARTICULATED HOSTILE SOLDIERS ---
-    const sortedEnemies = enemies
+    // Render Visible 3D Human Soldiers (Sorted Back-to-Front)
+    const visEnemies = enemies
       .map(en => ({ en, dist: Math.hypot(en.x - player.x, en.y - player.y) }))
       .sort((a, b) => b.dist - a.dist);
 
-    sortedEnemies.forEach(({ en, dist }) => {
-      const dx = en.x - player.x;
-      const dy = en.y - player.y;
-      let relAngle = Math.atan2(dy, dx) - player.angle;
-      while (relAngle > Math.PI) relAngle -= Math.PI * 2;
-      while (relAngle < -Math.PI) relAngle += Math.PI * 2;
+    visEnemies.forEach(({ en, dist }) => {
+      let rel = Math.atan2(en.y - player.y, en.x - player.x) - player.angle;
+      while (rel > Math.PI) rel -= Math.PI * 2;
+      while (rel < -Math.PI) rel += Math.PI * 2;
+      if (Math.abs(rel) > fov * 0.65) return;
 
-      if (Math.abs(relAngle) > fov * 0.65) return;
+      const sx = (0.5 + rel / fov) * w;
+      const ri = Math.floor((sx / w) * rays);
+      if (ri >= 0 && ri < rays && zBuf[ri] < dist) return;
 
-      const screenX = (0.5 + relAngle / fov) * w;
-      const rayIdx = Math.floor((screenX / w) * numRays);
-      if (rayIdx >= 0 && rayIdx < numRays && zBuffer[rayIdx] < dist) return;
-
-      const sprH = h / Math.max(0.3, dist);
-      const sprW = sprH * 0.44;
-      const topY = h * 0.5 - sprH * 0.46;
-      const swing = Math.sin(en.walk) * sprH * 0.06;
-
-      // Ground Shadow
-      ctx.fillStyle = 'rgba(0,0,0,0.4)';
-      ctx.beginPath();
-      ctx.ellipse(screenX, topY + sprH * 0.94, sprW * 0.45, sprH * 0.05, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Articulated Legs & Tactical Boots
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(screenX - sprW * 0.24, topY + sprH * 0.52, sprW * 0.18, sprH * 0.40 + swing);
-      ctx.fillRect(screenX + sprW * 0.06, topY + sprH * 0.52, sprW * 0.18, sprH * 0.40 - swing);
-
-      // Torso & Armored Vest
-      ctx.fillStyle = en.hitFlash > 0 ? '#ffffff' : en.outfit.suit;
-      ctx.beginPath();
-      ctx.roundRect(screenX - sprW * 0.32, topY + sprH * 0.22, sprW * 0.64, sprH * 0.34, sprW * 0.08);
-      ctx.fill();
-
-      ctx.fillStyle = en.outfit.vest;
-      ctx.fillRect(screenX - sprW * 0.26, topY + sprH * 0.25, sprW * 0.52, sprH * 0.25);
-
-      // Rifle Across Chest
-      ctx.fillStyle = '#090d16';
-      ctx.fillRect(screenX - sprW * 0.45, topY + sprH * 0.34, sprW * 0.9, sprH * 0.06);
-
-      // Helmet & Glowing Tactical Visor
-      ctx.fillStyle = '#1e293b';
-      ctx.beginPath();
-      ctx.arc(screenX, topY + sprH * 0.13, sprW * 0.22, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = en.outfit.visor;
-      ctx.fillRect(screenX - sprW * 0.15, topY + sprH * 0.11, sprW * 0.30, sprH * 0.045);
-
-      // Clean Overhead Health Bar
-      if (en.hp < en.maxHp) {
-        const bw = sprW * 0.75;
-        ctx.fillStyle = 'rgba(0,0,0,0.7)';
-        ctx.fillRect(screenX - bw / 2, topY - sprH * 0.06, bw, Math.max(4, sprH * 0.03));
-        ctx.fillStyle = '#ef4444';
-        ctx.fillRect(screenX - bw / 2, topY - sprH * 0.06, bw * (en.hp / en.maxHp), Math.max(4, sprH * 0.03));
-      }
+      renderReal3DSoldier(en, player.x, player.y, player.angle, fov, w, h);
     });
 
-    // Draw First-Person Weapon & Hands
-    drawFirstPersonWeapon(w, h);
+    // Render True 3D First-Person Rifle & Hands
+    renderTrue3DFirstPersonGun(w, h, gunKick, bobTime, ads, reloadAnim, muzzleAlpha);
 
-    // --- DRAW TACTICAL RADAR ---
-    radarCtx.clearRect(0, 0, 118, 118);
+    // Radar
+    radarCtx.clearRect(0, 0, 116, 116);
     radarCtx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
-    radarCtx.beginPath();
-    radarCtx.arc(59, 59, 36, 0, Math.PI * 2);
-    radarCtx.stroke();
+    radarCtx.beginPath(); radarCtx.arc(58, 58, 36, 0, Math.PI * 2); radarCtx.stroke();
 
-    // Player Cone
-    radarCtx.fillStyle = 'rgba(56, 189, 248, 0.25)';
-    radarCtx.beginPath();
-    radarCtx.moveTo(59, 59);
-    radarCtx.arc(59, 59, 45, -Math.PI / 2 - 0.45, -Math.PI / 2 + 0.45);
-    radarCtx.closePath();
-    radarCtx.fill();
+    radarCtx.fillStyle = 'rgba(56, 189, 248, 0.24)';
+    radarCtx.beginPath(); radarCtx.moveTo(58, 58);
+    radarCtx.arc(58, 58, 44, -Math.PI * 0.5 - 0.45, -Math.PI * 0.5 + 0.45);
+    radarCtx.closePath(); radarCtx.fill();
 
     radarCtx.fillStyle = '#38bdf8';
-    radarCtx.beginPath();
-    radarCtx.arc(59, 59, 4, 0, Math.PI * 2);
-    radarCtx.fill();
+    radarCtx.beginPath(); radarCtx.arc(58, 58, 4, 0, Math.PI * 2); radarCtx.fill();
 
     enemies.forEach(en => {
-      const dx = en.x - player.x;
-      const dy = en.y - player.y;
-      const dist = Math.hypot(dx, dy) * 4.5;
-      if (dist < 52) {
-        const ang = Math.atan2(dy, dx) - player.angle - Math.PI / 2;
+      const dx = en.x - player.x, dy = en.y - player.y;
+      const d = Math.hypot(dx, dy) * 4.5;
+      if (d < 50) {
+        const a = Math.atan2(dy, dx) - player.angle - Math.PI * 0.5;
         radarCtx.fillStyle = '#ef4444';
-        radarCtx.beginPath();
-        radarCtx.arc(59 + Math.cos(ang) * dist, 59 + Math.sin(ang) * dist, 3.2, 0, Math.PI * 2);
-        radarCtx.fill();
+        radarCtx.beginPath(); radarCtx.arc(58 + Math.cos(a) * d, 58 + Math.sin(a) * d, 3.2, 0, Math.PI * 2); radarCtx.fill();
       }
     });
   }
 
-  frame();
+  loop();
 </script>
 </body>
 </html>
