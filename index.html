@@ -198,13 +198,14 @@
     <button type="button" id="go-btn" onclick="startMatch()">START MISSION</button>
     <div class="help">
       <b>Mission Goal:</b> Defeat all enemy soldiers in 3 waves, then reach the glowing Golden Beacon to win!<br>
-      <b>Controls:</b> Left Joystick / WASD Move • Swipe Right / Mouse Aim • Fire • Scope • Jump • Reload
+      <b>Controls:</b> Left Joystick / WASD Move • Swipe Right / Mouse Aim • Fire • Bomb [G] • Drone [X] • Jump • Reload
     </div>
   </div>
 </div>
 
 <script src="/soldiers.js"></script>
 <script src="/controls.js"></script>
+<script src="/features.js"></script>
 <script>
   let optGun = 0, optSkin = 'spec', optDiff = 'vet';
   function pick(k, v, btn) {
@@ -479,6 +480,7 @@
       sfx(880, 1200, 0.06, 'sine', 0.12);
       if (hit.hp <= 0) {
         enemies = enemies.filter(e => e !== hit); strikes++; armor = Math.min(100, armor + 15);
+        if (window.registerStrikeCombo) window.registerStrikeCombo(addFeed);
         addFeed(`YOU ➔ [${w.name}] ➔ STRIKE`);
         if (enemies.length === 0) {
           if (wave < 3) { wave++; hp = Math.min(100, hp + 40); addFeed(`WAVE ${wave}/3 INCOMING!`); spawnWave(wave); }
@@ -611,6 +613,31 @@
     }
 
     renderFPWeapon(camWorld);
+
+    if (window.setupGrenades && !window._grenInit) {
+      window._grenInit = true;
+      window.setupGrenades(() => ({ camX, camY, camZ, yaw, pitch }), sfx);
+    }
+    if (window.updateAndRenderFeatures) {
+      window.updateAndRenderFeatures(enemies, (bx, bz, rad, dmg) => {
+        enemies.forEach(en => {
+          if (Math.hypot(en.x - bx, en.z - bz) < rad) { en.hp -= dmg; en.hit = 8; }
+        });
+        const before = enemies.length;
+        enemies = enemies.filter(en => en.hp > 0);
+        const killed = before - enemies.length;
+        if (killed > 0) {
+          strikes += killed;
+          for (let k = 0; k < killed; k++) window.registerStrikeCombo(addFeed);
+          addFeed(`EXPLOSION BLAST ➔ +${killed} STRIKE!`);
+          if (enemies.length === 0) {
+            if (wave < 3) { wave++; spawnWave(wave); }
+            else { missionClear = true; addFeed('AREA SECURE! CAPTURE THE GOLDEN BEACON!'); }
+          }
+          updateHUD();
+        }
+      }, draw, MESH, M4, sfx);
+    }
 
     // Radar
     radarCtx.clearRect(0, 0, 116, 116);
