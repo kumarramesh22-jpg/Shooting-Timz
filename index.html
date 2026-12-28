@@ -82,9 +82,9 @@
   </div>
 
   <div class="weapons">
-    <button class="w-btn active" onclick="selectWeapon(0)">[1] BLASTER AR</button>
-    <button class="w-btn" onclick="selectWeapon(1)">[2] HYPER SNIPER</button>
-    <button class="w-btn" onclick="selectWeapon(2)">[3] SCATTER SHOT</button>
+    <button type="button" class="w-btn active" onclick="selectWeapon(0)">[1] BLASTER AR</button>
+    <button type="button" class="w-btn" onclick="selectWeapon(1)">[2] HYPER SNIPER</button>
+    <button type="button" class="w-btn" onclick="selectWeapon(2)">[3] SCATTER SHOT</button>
   </div>
 
   <div id="crosshair"></div>
@@ -103,12 +103,12 @@
   </div>
 
   <div class="actions">
-    <button class="act-btn" id="btn-drive" onclick="toggleVehicle()">DRIVE</button>
-    <button class="act-btn" onclick="jumpPlayer()">JUMP</button>
-    <button class="act-btn" onclick="reloadWeapon()">RELOAD</button>
-    <button class="act-btn" onclick="toggleScope()">SCOPE</button>
-    <button class="act-btn" onclick="spawnShieldWall()">WALL</button>
-    <button class="act-btn" id="btn-fire" onmousedown="firing=true" onmouseup="firing=false" ontouchstart="firing=true" ontouchend="firing=false">FIRE</button>
+    <button type="button" class="act-btn" id="btn-drive" onclick="toggleVehicle()">DRIVE</button>
+    <button type="button" class="act-btn" onclick="jumpPlayer()">JUMP</button>
+    <button type="button" class="act-btn" onclick="reloadWeapon()">RELOAD</button>
+    <button type="button" class="act-btn" onclick="toggleScope()">SCOPE</button>
+    <button type="button" class="act-btn" onclick="spawnShieldWall()">WALL</button>
+    <button type="button" class="act-btn" id="btn-fire" onmousedown="firing=true" onmouseup="firing=false" ontouchstart="firing=true" ontouchend="firing=false">FIRE</button>
     <div id="ammo-box">
       <div id="ammo-name">BLASTER AR</div>
       <div id="ammo-count">30/120</div>
@@ -152,8 +152,13 @@
   </div>
 </div>
 
-<!-- Working Three.js CDN -->
+<!-- Full Three.js Library URL + Backup -->
 <script src="https://cloudflare.com"></script>
+<script>
+  if (typeof THREE === 'undefined') {
+    document.write('<script src="https://unpkg.com"><\/script>');
+  }
+</script>
 <script>
   let selectedOutfit = 'blaze';
   let selectedSkin = 'carbon';
